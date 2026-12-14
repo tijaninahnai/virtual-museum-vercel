@@ -647,6 +647,7 @@ function addObject(item, ctx) {
         let hide = false;
         while (n) { if (item.hideParts?.some((p) => (n.name || '').includes(p))) hide = true; n = n.parent; }
         if (o.isMesh && hide) o.visible = false;
+        if (o.isMesh) for (const m of [].concat(o.material)) if (m) m.side = THREE.DoubleSide;   // seen from both sides
       });
       for (const a of item.animate ?? []) {        // a part that turns, like the globe or the ferris wheel
         const node = model.getObjectByName(a.name);
@@ -1287,9 +1288,17 @@ function loadModel(url) {
 async function loadPictures() {
   picturesLoaded = true;
   try {
-    const html = await (await fetch('art/')).text();
-    const names = [...html.matchAll(/href="([^"?#]+\.(?:jpe?g|png|webp|gif))"/gi)]
-      .map((m) => decodeURIComponent(m[1].split('/').pop()));
+    // art/index.json (a list of the picture file names) works on any host, Vercel included.
+    // The folder listing is the fallback for a local server.
+    let names = [];
+    const idx = await fetch('art/index.json');
+    if (idx.ok) {
+      names = await idx.json();
+    } else {
+      const html = await (await fetch('art/')).text();
+      names = [...html.matchAll(/href="([^"?#]+\.(?:jpe?g|png|webp|gif))"/gi)]
+        .map((m) => decodeURIComponent(m[1].split('/').pop()));
+    }
     PICTURES = [...new Set(names)].map(parsePicture);
   } catch (err) {
     console.warn('Could not read the art/ folder', err);
