@@ -15,9 +15,9 @@ let avatarRef = null;
 let countEl = null;
 let lastSend = 0;
 let myName = 'Visitor';
-const myId = localStorage.getItem('museumId') || (() => {
+const myId = sessionStorage.getItem('museumId') || (() => {
   const id = Math.random().toString(36).slice(2, 10);
-  localStorage.setItem('museumId', id);
+  sessionStorage.setItem('museumId', id);
   return id;
 })();
 const others = new Map();
@@ -34,12 +34,14 @@ export async function init(sceneRef, avatar) {
     myName = (prompt('Your name in the museum?', 'Visitor') || 'Visitor').trim().slice(0, 20) || 'Visitor';
     localStorage.setItem('museumName', myName);
   }
+  console.log('multiplayer: configured =', configured);
   if (!configured) { show('Multiplayer is off: add your Supabase keys in js/config.js'); return; }
   try {
     const { createClient } = await import(SUPABASE_JS);
     supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
     if (wanted) connect(wanted);
   } catch (err) {
+    console.error('multiplayer: could not start', err);
     show('Multiplayer could not start');
     console.warn('Supabase did not load', err);
   }
@@ -61,6 +63,7 @@ function connect(room) {
     .on('presence', { event: 'sync' }, () => updateCount())
     .on('presence', { event: 'leave' }, ({ key }) => removeOther(key))
     .subscribe(async (status) => {
+      console.log('multiplayer: room', room, status);
       if (status === 'SUBSCRIBED') {
         await channel.track({ name: myName });
         updateCount();
