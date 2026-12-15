@@ -1,6 +1,7 @@
 window.museumStarted = true;
 import * as THREE from 'three';
 import { buildRoom, disposeRoom, grabbed } from './rooms.js';
+import * as multi from './multiplayer.js';
 import { createPlayer } from './player.js';
 import { fadeIn, fadeOut } from './transition.js';
 import * as viewer from './viewer.js';
@@ -123,6 +124,7 @@ async function enterRoom(id, spawn) {
     scene.add(res.group);
     current = { data, res };
     climbing = null;
+    multi.join(data.id);
     player.state.scale = data.visitorScale ?? 1;
     avatar.setScale(data.visitorScale ?? 1);
     driving = carried ? res.vehicles.find((v) => v.item === extra[0]) ?? null : null;
@@ -206,6 +208,7 @@ function tick() {
     player.setEnabled(free && !climbing);
     if (!scopeOn) player.update(dt, { walkable: res.footprint.walkable, avatar: (driving || thirdPerson) && !!avatar.model, groundY: climbing ? (x, z, y) => y : res.groundY });
     updateClimbHud(res, free);
+    multi.frame(dt, player.state);
     if (scopeOn) positionScope(dt);
     if (free) carryOnConveyors(dt, res);
     avatar.follow(player.state);
@@ -366,14 +369,18 @@ function drive(dt) {
   const v = driving;
   const input = player.input;
   const res = current.res;
-  const area = res.drive ?? { x: [-27.5, 27.5], z: [-0.9, 0.9] };   // where this room lets a kart go
+  const area = res.drive ?? { x: [-27.5, 27.5], z: [-0.9, 0.9] };   // the track of this room
+  const px = v.x;
+  const pz = v.z;
   v.speed += ((input.f - input.b) * 10 - v.speed * 0.8) * dt;        // accelerate, roll to a stop
   v.speed = THREE.MathUtils.clamp(v.speed, -4, 14);
   v.yaw += (input.l - input.r) * 1.6 * dt * Math.min(1, Math.abs(v.speed) / 3) * (v.speed < 0 ? -1 : 1);
   v.x += -Math.sin(v.yaw) * v.speed * dt;
   v.z += -Math.cos(v.yaw) * v.speed * dt;
-  if (v.x < area.x[0] || v.x > area.x[1]) { v.x = THREE.MathUtils.clamp(v.x, area.x[0], area.x[1]); v.speed = 0; }
-  if (v.z < area.z[0] || v.z > area.z[1]) { v.z = THREE.MathUtils.clamp(v.z, area.z[0], area.z[1]); v.speed = 0; }
+  const inRect = v.x >= area.x[0] && v.x <= area.x[1] && v.z >= area.z[0] && v.z <= area.z[1];
+  const r = area.ring ? Math.hypot(v.x - area.ring.cx, v.z - area.ring.cz) : -1;
+  const inRing = area.ring && r >= area.ring.min && r <= area.ring.max;
+  if (!inRect && !inRing) { v.x = px; v.z = pz; v.speed = 0; }   // the kart stops at the edge of the track
   v.y = res.groundY(v.x, v.z, v.y);                                   // the kart follows the ground, up ramps too
   v.pivot.position.set(v.x, v.y, v.z);
   v.pivot.rotation.y = v.yaw + Math.PI;
@@ -436,3 +443,5 @@ function exitScope() {
   scopeEl.hidden = true;
   scopeOn = null;
 }
+
+multi.init(scene, avatar);

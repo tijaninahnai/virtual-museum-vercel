@@ -73,6 +73,7 @@ export function createAvatar(scene, statusEl) {
   return {
     setShown: (v) => { shown = v; if (model) model.visible = v; },
     setScale: (k) => { scale = k; if (model) model.scale.setScalar(k); },
+    copy: () => { if (!model) return null; const c = model.clone(true); c.visible = true; return c; },
     setGender,
     applyLook,
     follow,
