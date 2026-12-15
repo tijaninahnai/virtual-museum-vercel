@@ -346,3 +346,47 @@ figcaption {
   font-size: .9em;
   pointer-events: none;
 }
+
+.start {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(10, 14, 12, .92);
+}
+.start[hidden] { display: none; }
+.start-card {
+  width: min(440px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 22px;
+  border-radius: 16px;
+  background: rgba(29, 35, 32, .98);
+  color: var(--paper);
+  box-sizing: border-box;
+}
+.start-card h2 { margin: 0 0 12px; font-size: 1.4em; }
+.start-card label { display: block; margin: 10px 0; }
+.start-card input[type=text] {
+  width: 100%;
+  padding: .5em .7em;
+  border-radius: 8px;
+  border: 1px solid rgba(236, 230, 216, .35);
+  background: #1a1f1c;
+  color: var(--paper);
+  font: inherit;
+  box-sizing: border-box;
+}
+.start-status { opacity: .8; font-size: .9em; min-height: 1.2em; }
+.start .primary { width: 100%; min-height: 48px; }
+.start #creator {
+  position: static !important;
+  transform: none !important;
+  width: auto !important;
+  max-width: 100%;
+  box-shadow: none !important;
+  margin: 0 0 14px;
+}
+.start #done { display: none; }

@@ -1,5 +1,5 @@
 /* Multiplayer: the people in the same room see each other.
-   Positions go through Supabase Realtime; no database table is needed. */
+   Positions and looks go through Supabase Realtime; no database table is needed. */
 import * as THREE from 'three';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 
@@ -9,31 +9,31 @@ const configured = !!SUPABASE_URL && !!SUPABASE_KEY && !SUPABASE_URL.includes('Y
 let supabase = null;
 let channel = null;
 let roomId = null;
-let wanted = null;          // the room to be in, once Supabase is ready
+let wanted = null;           // the room to be in, once Supabase is ready
 let scene = null;
 let avatarRef = null;
 let countEl = null;
 let lastSend = 0;
-let myName = 'Visitor';
+let myName = localStorage.getItem('museumName') || 'Visitor';
 const myId = sessionStorage.getItem('museumId') || (() => {
   const id = Math.random().toString(36).slice(2, 10);
-  sessionStorage.setItem('museumId', id);
+  sessionStorage.setItem('museumId', id);     // per tab, so two tabs in one browser see each other
   return id;
 })();
 const others = new Map();
-const group = new THREE.Group();     // everyone else, in the scene
+const group = new THREE.Group();
+
+/* Your name, also sent to the people in your room. */
+export function setName(name) {
+  myName = name;
+  if (channel) channel.track({ name: myName }).catch(() => {});
+}
 
 export async function init(sceneRef, avatar) {
   scene = sceneRef;
   avatarRef = avatar;
   scene.add(group);
   countEl = document.getElementById('people');
-  if (countEl) countEl.hidden = false;
-  myName = localStorage.getItem('museumName') || '';
-  if (!myName) {
-    myName = (prompt('Your name in the museum?', 'Visitor') || 'Visitor').trim().slice(0, 20) || 'Visitor';
-    localStorage.setItem('museumName', myName);
-  }
   console.log('multiplayer: configured =', configured);
   if (!configured) { show('Multiplayer is off: add your Supabase keys in js/config.js'); return; }
   try {
@@ -43,7 +43,6 @@ export async function init(sceneRef, avatar) {
   } catch (err) {
     console.error('multiplayer: could not start', err);
     show('Multiplayer could not start');
-    console.warn('Supabase did not load', err);
   }
 }
 
@@ -72,20 +71,34 @@ function connect(room) {
   updateCount();
 }
 
-/* Called every frame while you are in a room: sends your position, moves the others. */
-export function frame(dt, me) {
+/* Called every frame while you are in a room: sends your position and look, moves the others. */
+export function frame(dt, me, look) {
   if (!channel || !roomId) return;
   const now = performance.now();
   if (now - lastSend > 125) {                                  // eight times a second
     lastSend = now;
     channel.send({
       type: 'broadcast', event: 'pose',
-      payload: { id: myId, room: roomId, name: myName, x: me.x, y: me.y, z: me.z, yaw: me.yaw },
+      payload: {
+        id: myId, room: roomId, name: myName,
+        x: me.x, y: me.y, z: me.z, yaw: me.yaw,
+        look: look ? { gender: look.gender, shirt: look.shirt, hair: look.hair } : null,
+      },
     });
   }
   const k = 1 - Math.exp(-dt * 12);                            // smooth movement between messages
   for (const [id, o] of others) {
-    if (now - o.seen > 5000) { removeOther(id); continue; }    // gone quiet: they left
+    if (now - o.seen > 5000) { removeOther(id); continue; }    // quiet for five seconds: they left
+    if (o.isPlaceholder && now - o.retry > 1000) {             // the character may have loaded since
+      o.retry = now;
+      const r = makeBody(o.look);
+      if (r.real) {
+        o.obj.remove(o.body);
+        o.body = r.body;
+        o.isPlaceholder = false;
+        o.obj.add(o.body);
+      }
+    }
     o.x += (o.tx - o.x) * k;
     o.y += (o.ty - o.y) * k;
     o.z += (o.tz - o.z) * k;
@@ -99,29 +112,53 @@ function onPose(p) {
   if (p.id === myId || p.room !== roomId) return;
   let o = others.get(p.id);
   if (!o) {
+    console.log('multiplayer: seeing', p.name, 'in', p.room);
     o = makeOther(p);
     others.set(p.id, o);
     updateCount();
   }
   o.tx = p.x; o.ty = p.y; o.tz = p.z; o.tyaw = p.yaw;
   o.seen = performance.now();
+  const key = JSON.stringify(p.look ?? {});
+  if (o.lookKey !== key) {                                     // they changed their clothes or hair
+    o.lookKey = key;
+    o.look = p.look;
+    const r = makeBody(p.look);
+    o.obj.remove(o.body);
+    o.body = r.body;
+    o.isPlaceholder = !r.real;
+    o.retry = performance.now();
+    o.obj.add(o.body);
+  }
   if (o.name !== p.name) setLabel(o, p.name);
 }
 
 function makeOther(p) {
   const obj = new THREE.Group();
-  const body = (avatarRef && avatarRef.copy && avatarRef.copy()) || placeholder();
-  obj.add(body);
+  const r = makeBody(p.look);
+  obj.add(r.body);
   const label = makeLabel(p.name);
   label.position.y = 2.2;
   obj.add(label);
   group.add(obj);
   return {
-    obj, name: p.name, label,
+    obj, body: r.body, isPlaceholder: !r.real, retry: performance.now(),
+    look: p.look, lookKey: JSON.stringify(p.look ?? {}),
+    name: p.name, label,
     x: p.x, y: p.y, z: p.z, yaw: p.yaw,
     tx: p.x, ty: p.y, tz: p.z, tyaw: p.yaw,
     seen: performance.now(),
   };
+}
+
+/* The visitor's model, in the look they chose. A blue stand-in until that model is loaded. */
+function makeBody(look) {
+  const copy = avatarRef && avatarRef.copy ? avatarRef.copy(look?.gender) : null;
+  if (copy) {
+    avatarRef.paint(copy, look ?? {});
+    return { body: copy, real: true };
+  }
+  return { body: placeholder(), real: false };
 }
 
 function placeholder() {
@@ -143,7 +180,7 @@ function makeLabel(name) {
   g.font = 'bold 30px sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText(name.slice(0, 18), 128, 34);
+  g.fillText(String(name).slice(0, 18), 128, 34);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
@@ -171,12 +208,12 @@ function clearOthers() {
   for (const id of [...others.keys()]) removeOther(id);
 }
 
+/* The counter lists the names of everyone in this room. */
 function updateCount() {
   if (!countEl || !configured) return;
-  const n = channel ? Object.keys(channel.presenceState()).length : 0;
-  if (!channel) show('');
-  else if (n <= 1) show('Only you here');
-  else show(`${n} people here`);
+  if (!channel) { show(''); return; }
+  const names = Object.values(channel.presenceState()).flat().map((m) => m.name).filter(Boolean);
+  show(names.length <= 1 ? 'Only you here' : `${names.length} people here: ${names.join(', ')}`);
 }
 
 function show(text) {

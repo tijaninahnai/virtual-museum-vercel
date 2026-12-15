@@ -23,22 +23,14 @@
   <button data-k="l" aria-label="Left">◀</button><button data-k="b" aria-label="Back">▼</button><button data-k="r" aria-label="Right">▶</button>
 </div>
 
-<section class="panel" id="creator" aria-label="Visitor">
+<section class="panel" id="creator" aria-label="Your visitor" hidden>
   <h3>Your visitor</h3>
   <div class="row" data-group="gender">
-    <button class="active" data-value="male">Male</button>
-    <button data-value="female">Female</button>
+    <button class="active" data-value="male">Tijani</button>
+    <button data-value="female">Aulia</button>
   </div>
-  <div class="row" data-group="hair">
-    <button class="active" data-value="Hair_Short">Short</button>
-    <button data-value="Hair_Long">Long</button>
-    <button data-value="Hair_Bun">Bun</button>
-  </div>
-  <div class="row" data-group="outfit">
-    <button class="active" data-value="Outfit_Casual">Casual</button>
-    <button data-value="Outfit_Suit">Suit</button>
-  </div>
-  <label class="row color-row">Outfit color <input type="color" id="color" value="#3b6ea8"></label>
+  <label class="row color-row">Shirt colour <input type="color" id="color" value="#3b6ea8"></label>
+  <label class="row color-row">Hair colour <input type="color" id="hair-color" value="#2b1d14"></label>
   <p class="status" id="status" role="status"></p>
   <button class="primary" id="done">Done</button>
 </section>
@@ -54,6 +46,15 @@
 <div class="scope" id="scope" hidden><button class="scope-close" id="scopeClose">Close ✕</button></div>
 <div class="people" id="people" hidden></div>
 <div class="room-name" id="roomName" aria-live="polite"></div>
+<section class="start" id="start" aria-label="Start">
+  <div class="start-card">
+    <h2>Welcome to the museum</h2>
+    <label>Your name <input type="text" id="startName" maxlength="20" autocomplete="off" placeholder="Visitor"></label>
+    <div id="startSlot"></div>
+    <button class="primary" id="startGo">Start</button>
+    <p class="start-status" id="startStatus">Choose your visitor, then press Start.</p>
+  </div>
+</section>
 <div class="fade on" id="fade"><span>Loading</span></div>
 
 <div class="modal" id="modal" hidden>

@@ -2,6 +2,7 @@ window.museumStarted = true;
 import * as THREE from 'three';
 import { buildRoom, disposeRoom, grabbed } from './rooms.js';
 import * as multi from './multiplayer.js';
+import { setupStart } from './start.js';
 import { createPlayer } from './player.js';
 import { fadeIn, fadeOut } from './transition.js';
 import * as viewer from './viewer.js';
@@ -52,6 +53,7 @@ const KART_Y = 4.8;                        // the height of the bridge deck
 const kartHud = document.getElementById('kartHud');
 const scopeEl = document.getElementById('scope');
 let scopeOn = null;                        // the telescope being looked through, if any       // metres dragged up (+) or down (-) on the screen since the last frame
+let startScreen = null;   // the start screen, until you press Start
 let thirdPerson = true;     // third person by default; the button switches to first person
 const climbEl = document.getElementById('climb');
 for (const [btn, dir] of [[document.getElementById('climbUp'), 1], [document.getElementById('climbDown'), -1]]) {
@@ -81,7 +83,6 @@ function pick(x, y) {
 }
 
 const avatar = createAvatar(scene, document.getElementById('status'));
-bindPanel(avatar);
 
 const player = createPlayer({
   canvas,
@@ -201,14 +202,14 @@ function tick() {
     const rampRaw = THREE.MathUtils.clamp((t - res.bornAt) / 1.6, 0, 1);
     const ramp = 1 - Math.pow(1 - rampRaw, 3);        // ease-out
 
-    const free = !busy && !viewer.isOpen() && !driving && !scopeOn;
+    const free = !busy && !viewer.isOpen() && !driving && !scopeOn && !(startScreen && startScreen.isOpen());
     if (driving) drive(dt);
     if (driving) checkDoors();   // a go-kart can go through a tunnel
     if (free) updateClimb(dt, res);
     player.setEnabled(free && !climbing);
     if (!scopeOn) player.update(dt, { walkable: res.footprint.walkable, avatar: (driving || thirdPerson) && !!avatar.model, groundY: climbing ? (x, z, y) => y : res.groundY });
     updateClimbHud(res, free);
-    multi.frame(dt, player.state);
+    multi.frame(dt, player.state, avatar.look);
     if (scopeOn) positionScope(dt);
     if (free) carryOnConveyors(dt, res);
     avatar.follow(player.state);
@@ -445,3 +446,4 @@ function exitScope() {
 }
 
 multi.init(scene, avatar);
+startScreen = setupStart(avatar, () => !!current && !busy);
