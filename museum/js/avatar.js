@@ -109,11 +109,14 @@ export function createAvatar(scene, statusEl) {
     setScale: (k) => { scale = k; if (model) model.scale.setScalar(k); },
     /* A copy of a character, for another visitor. Null while that character is not loaded yet. */
     copy: (gender) => {
-      const src = cache[gender ?? look.gender];
-      if (!src) return null;
-      const c = src.clone(true);
-      c.visible = true;
-      return c;
+      // a copy is a new group with the character's mesh; it takes no position or rotation from your own model
+      const holder = cache[gender ?? look.gender];
+      if (!holder || !holder.children[0]) return null;
+      const wrap = new THREE.Group();
+      wrap.add(holder.children[0].clone(true));
+      wrap.scale.setScalar(scale);
+      wrap.visible = true;
+      return wrap;
     },
     paint,
     ensure,

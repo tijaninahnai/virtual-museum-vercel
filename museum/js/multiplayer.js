@@ -25,6 +25,7 @@ const objectStates = new Map();   // id -> the last state of a kart or pickup in
 let source = null;                // what to send: your position, your look, the kart you drive
 let objectHandler = null;         // called when a kart or pickup changes
 let sendTimer = null;
+let tickCount = 0;
 
 export function identity() { return myId; }
 export function setSource(fn) { source = fn; }
@@ -94,7 +95,7 @@ function connect(room) {
   updateCount();
 }
 
-/* Every 125 ms: your position and look, and the kart you drive. */
+/* Every 125 ms: your position and look, and whether you sit in a kart. */
 function sendTick() {
   if (!channel || !roomId || !source) return;
   const s = source();
@@ -105,10 +106,16 @@ function sendTick() {
     payload: {
       id: myId, room: roomId, name: myName,
       x: st.x, y: st.y, z: st.z, yaw: st.yaw,
+      driving: !!s.kart,
       look: s.look ? { gender: s.look.gender, shirt: s.look.shirt, hair: s.look.hair } : null,
     },
   });
   if (s.kart) sendObject(s.kart);
+  if (++tickCount % 24 === 0) {
+    const f = (n) => Number(n).toFixed(1);
+    const others_ = [...others.values()].map((o) => `${o.name} at ${f(o.tx)}, ${f(o.ty)}, ${f(o.tz)}`).join(' | ');
+    console.log(`multiplayer: me at ${f(st.x)}, ${f(st.y)}, ${f(st.z)}${others_ ? ' | others: ' + others_ : ''}`);
+  }
 }
 
 /* Frame by frame: moves the others, and swaps a stand-in for the real character once it has loaded. */
@@ -120,12 +127,7 @@ export function frame(dt) {
     if (o.isPlaceholder && now - o.retry > 1000) {
       o.retry = now;
       const r = makeBody(o.look);
-      if (r.real) {
-        o.obj.remove(o.body);
-        o.body = r.body;
-        o.isPlaceholder = false;
-        o.obj.add(o.body);
-      }
+      if (r.real) setBody(o, r);
     }
     o.x += (o.tx - o.x) * k;
     o.y += (o.ty - o.y) * k;
@@ -146,16 +148,16 @@ function onPose(p) {
     updateCount();
   }
   o.tx = p.x; o.ty = p.y; o.tz = p.z; o.tyaw = p.yaw;
+  if (!!p.driving !== !!o.driving) {                           // they got in or out of a kart
+    o.driving = !!p.driving;
+    applySeat(o);
+  }
   const key = JSON.stringify(p.look ?? {});
   if (o.lookKey !== key) {                                     // they changed their clothes or hair
     o.lookKey = key;
     o.look = p.look;
-    const r = makeBody(p.look);
-    o.obj.remove(o.body);
-    o.body = r.body;
-    o.isPlaceholder = !r.real;
     o.retry = performance.now();
-    o.obj.add(o.body);
+    setBody(o, makeBody(p.look));
   }
   if (o.name !== p.name) setLabel(o, p.name);
 }
@@ -179,19 +181,21 @@ function leaving(key) {
 
 function makeOther(p) {
   const obj = new THREE.Group();
-  const r = makeBody(p.look);
-  obj.add(r.body);
-  const label = makeLabel(p.name);
-  label.position.y = 2.2;
-  obj.add(label);
+  obj.position.set(p.x, p.y, p.z);
+  obj.rotation.y = p.yaw + Math.PI;
   group.add(obj);
-  return {
-    obj, body: r.body, isPlaceholder: !r.real, retry: performance.now(),
-    look: p.look, lookKey: JSON.stringify(p.look ?? {}),
+  const label = makeLabel(p.name);
+  obj.add(label);
+  const o = {
+    obj, body: null, baseY: 1, isPlaceholder: true, retry: performance.now(),
+    look: p.look, lookKey: JSON.stringify(p.look ?? {}), driving: !!p.driving,
     name: p.name, label,
     x: p.x, y: p.y, z: p.z, yaw: p.yaw,
     tx: p.x, ty: p.y, tz: p.z, tyaw: p.yaw,
   };
+  setBody(o, makeBody(p.look));
+  applySeat(o);
+  return o;
 }
 
 /* The visitor's model, in the look they chose. A blue stand-in until that model is loaded. */
@@ -199,9 +203,26 @@ function makeBody(look) {
   const copy = avatarRef && avatarRef.copy ? avatarRef.copy(look?.gender) : null;
   if (copy) {
     avatarRef.paint(copy, look ?? {});
-    return { body: copy, real: true };
+    return { body: copy, real: true, baseY: copy.scale.y };
   }
-  return { body: placeholder(), real: false };
+  return { body: placeholder(), real: false, baseY: 1 };
+}
+
+function setBody(o, r) {
+  if (o.body) o.obj.remove(o.body);
+  o.body = r.body;
+  o.baseY = r.baseY;
+  o.isPlaceholder = !r.real;
+  o.obj.add(o.body);
+  applySeat(o);
+}
+
+/* Sitting in a kart: the body is lowered and made shorter, and the name is raised. */
+function applySeat(o) {
+  if (!o.body) return;
+  o.body.position.y = o.driving ? -0.35 : 0;
+  o.body.scale.y = o.baseY * (o.driving ? 0.65 : 1);
+  if (o.label) o.label.position.y = o.driving ? 1.5 : 2.2;
 }
 
 function placeholder() {
@@ -228,6 +249,7 @@ function makeLabel(name) {
   tex.colorSpace = THREE.SRGBColorSpace;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
   sprite.scale.set(1.2, 0.3, 1);
+  sprite.position.y = 2.2;
   return sprite;
 }
 
@@ -235,8 +257,8 @@ function setLabel(o, name) {
   o.name = name;
   o.obj.remove(o.label);
   o.label = makeLabel(name);
-  o.label.position.y = 2.2;
   o.obj.add(o.label);
+  applySeat(o);
 }
 
 function removeOther(id) {
