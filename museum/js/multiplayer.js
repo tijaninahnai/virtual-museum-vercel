@@ -1,5 +1,5 @@
-/* Multiplayer: the people in the same room see each other.
-   Positions and looks go through Supabase Realtime; no database table is needed. */
+/* Multiplayer: the people in the same room see each other, and share karts and pickups.
+   Everything goes through Supabase Realtime; no database table is needed. */
 import * as THREE from 'three';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 
@@ -13,15 +13,22 @@ let wanted = null;           // the room to be in, once Supabase is ready
 let scene = null;
 let avatarRef = null;
 let countEl = null;
-let lastSend = 0;
 let myName = localStorage.getItem('museumName') || 'Visitor';
 const myId = sessionStorage.getItem('museumId') || (() => {
   const id = Math.random().toString(36).slice(2, 10);
-  sessionStorage.setItem('museumId', id);     // per tab, so two tabs in one browser see each other
+  sessionStorage.setItem('museumId', id);      // per tab, so two tabs in one browser see each other
   return id;
 })();
 const others = new Map();
 const group = new THREE.Group();
+const objectStates = new Map();   // id -> the last state of a kart or pickup in this room
+let source = null;                // what to send: your position, your look, the kart you drive
+let objectHandler = null;         // called when a kart or pickup changes
+let sendTimer = null;
+
+export function identity() { return myId; }
+export function setSource(fn) { source = fn; }
+export function onObject(fn) { objectHandler = fn; }
 
 /* Your name, also sent to the people in your room. */
 export function setName(name) {
@@ -52,44 +59,65 @@ export function join(room) {
   if (supabase && room !== roomId) connect(room);
 }
 
+/* Sends the state of a kart or a pickup to the room. */
+export function sendObject(state) {
+  const full = { ...state, from: myId };
+  objectStates.set(full.id, full);
+  if (channel) channel.send({ type: 'broadcast', event: 'obj', payload: full });
+}
+
 function connect(room) {
   if (channel) { supabase.removeChannel(channel); channel = null; }
   clearOthers();
+  objectStates.clear();
   roomId = room;
   channel = supabase.channel(`museum:${room}`, { config: { broadcast: { self: false }, presence: { key: myId } } });
   channel
     .on('broadcast', { event: 'pose' }, ({ payload }) => onPose(payload))
+    .on('broadcast', { event: 'obj' }, ({ payload }) => onObjectMessage(payload))
+    .on('broadcast', { event: 'hello' }, () => {
+      // someone new came in: tell them what we know about the karts and pickups here
+      if (channel) channel.send({ type: 'broadcast', event: 'snapshot', payload: [...objectStates.values()] });
+    })
+    .on('broadcast', { event: 'snapshot' }, ({ payload }) => (payload ?? []).forEach(onObjectMessage))
     .on('presence', { event: 'sync' }, () => updateCount())
-    .on('presence', { event: 'leave' }, ({ key }) => removeOther(key))
+    .on('presence', { event: 'leave' }, ({ key }) => leaving(key))
     .subscribe(async (status) => {
       console.log('multiplayer: room', room, status);
       if (status === 'SUBSCRIBED') {
         await channel.track({ name: myName });
+        channel.send({ type: 'broadcast', event: 'hello', payload: { from: myId } });
         updateCount();
       }
     });
+  if (!sendTimer) sendTimer = setInterval(sendTick, 125);   // a timer, so it also runs in a background tab
   updateCount();
 }
 
-/* Called every frame while you are in a room: sends your position and look, moves the others. */
-export function frame(dt, me, look) {
+/* Every 125 ms: your position and look, and the kart you drive. */
+function sendTick() {
+  if (!channel || !roomId || !source) return;
+  const s = source();
+  if (!s || !s.state) return;
+  const st = s.state;
+  channel.send({
+    type: 'broadcast', event: 'pose',
+    payload: {
+      id: myId, room: roomId, name: myName,
+      x: st.x, y: st.y, z: st.z, yaw: st.yaw,
+      look: s.look ? { gender: s.look.gender, shirt: s.look.shirt, hair: s.look.hair } : null,
+    },
+  });
+  if (s.kart) sendObject(s.kart);
+}
+
+/* Frame by frame: moves the others, and swaps a stand-in for the real character once it has loaded. */
+export function frame(dt) {
   if (!channel || !roomId) return;
   const now = performance.now();
-  if (now - lastSend > 125) {                                  // eight times a second
-    lastSend = now;
-    channel.send({
-      type: 'broadcast', event: 'pose',
-      payload: {
-        id: myId, room: roomId, name: myName,
-        x: me.x, y: me.y, z: me.z, yaw: me.yaw,
-        look: look ? { gender: look.gender, shirt: look.shirt, hair: look.hair } : null,
-      },
-    });
-  }
-  const k = 1 - Math.exp(-dt * 12);                            // smooth movement between messages
-  for (const [id, o] of others) {
-    if (now - o.seen > 5000) { removeOther(id); continue; }    // quiet for five seconds: they left
-    if (o.isPlaceholder && now - o.retry > 1000) {             // the character may have loaded since
+  const k = 1 - Math.exp(-dt * 12);
+  for (const o of others.values()) {
+    if (o.isPlaceholder && now - o.retry > 1000) {
       o.retry = now;
       const r = makeBody(o.look);
       if (r.real) {
@@ -118,7 +146,6 @@ function onPose(p) {
     updateCount();
   }
   o.tx = p.x; o.ty = p.y; o.tz = p.z; o.tyaw = p.yaw;
-  o.seen = performance.now();
   const key = JSON.stringify(p.look ?? {});
   if (o.lookKey !== key) {                                     // they changed their clothes or hair
     o.lookKey = key;
@@ -131,6 +158,23 @@ function onPose(p) {
     o.obj.add(o.body);
   }
   if (o.name !== p.name) setLabel(o, p.name);
+}
+
+function onObjectMessage(p) {
+  if (!p || p.from === myId) return;
+  objectStates.set(p.id, p);
+  if (objectHandler) objectHandler(p);
+}
+
+/* Someone left the room: they no longer drive a kart. */
+function leaving(key) {
+  removeOther(key);
+  for (const st of objectStates.values()) {
+    if (st.kind === 'kart' && st.driver === key) {
+      st.driver = null;
+      if (objectHandler) objectHandler(st);
+    }
+  }
 }
 
 function makeOther(p) {
@@ -147,7 +191,6 @@ function makeOther(p) {
     name: p.name, label,
     x: p.x, y: p.y, z: p.z, yaw: p.yaw,
     tx: p.x, ty: p.y, tz: p.z, tyaw: p.yaw,
-    seen: performance.now(),
   };
 }
 

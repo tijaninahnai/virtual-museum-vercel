@@ -54,6 +54,7 @@ const kartHud = document.getElementById('kartHud');
 const scopeEl = document.getElementById('scope');
 let scopeOn = null;                        // the telescope being looked through, if any       // metres dragged up (+) or down (-) on the screen since the last frame
 let startScreen = null;   // the start screen, until you press Start
+const createdKarts = new Set();   // karts from other visitors that this room already has
 let thirdPerson = true;     // third person by default; the button switches to first person
 const climbEl = document.getElementById('climb');
 for (const [btn, dir] of [[document.getElementById('climbUp'), 1], [document.getElementById('climbDown'), -1]]) {
@@ -93,7 +94,7 @@ const player = createPlayer({
     if (!art) return;
     if (art.drive) { tryEnterKart(art); return; }
     if (art.scope) { enterScope(art); return; }
-    if (art.pickup) grab(art);
+    if (art.pickup) { grab(art); multi.sendObject({ kind: 'pickup', id: art.pickup.id, picked: true }); }
     else viewer.show(art);
   },
 });
@@ -109,7 +110,8 @@ function flashRoomName(text, ms = 2600) {
 async function enterRoom(id, spawn) {
   busy = true;
   try {
-    const carried = driving ? { yaw: driving.yaw, speed: driving.speed } : null;   // a go-kart drives on through a tunnel
+    const carried = driving ? { yaw: driving.yaw, speed: driving.speed } : null;
+    if (driving) multi.sendObject({ kind: 'kart', id: driving.item.id, gone: true, driver: null, x: driving.x, y: driving.y, z: driving.z, yaw: driving.yaw });   // a go-kart drives on through a tunnel
     driving = null;
     if (current) {
       await fadeOut();
@@ -119,13 +121,14 @@ async function enterRoom(id, spawn) {
     }
     const data = roomsById[id];
     if (!data) throw new Error(`No room with id "${id}"`);
-    const extra = carried ? [{ model: 'models/ice_sledge.glb', title: 'Ice sledge', x: spawn.x, z: spawn.z, y: spawn.y ?? 0,
+    const extra = carried ? [{ id: 'sled-' + multi.identity(), model: 'models/ice_sledge.glb', title: 'Ice sledge', x: spawn.x, z: spawn.z, y: spawn.y ?? 0,
       noPlinth: true, length: 2.4, ry: carried.yaw + Math.PI, drive: true }] : [];
     const res = await buildRoom(data, extra);
     scene.add(res.group);
     current = { data, res };
     climbing = null;
     multi.join(data.id);
+    createdKarts.clear();
     player.state.scale = data.visitorScale ?? 1;
     avatar.setScale(data.visitorScale ?? 1);
     driving = carried ? res.vehicles.find((v) => v.item === extra[0]) ?? null : null;
@@ -205,6 +208,7 @@ function tick() {
     const free = !busy && !viewer.isOpen() && !driving && !scopeOn && !(startScreen && startScreen.isOpen());
     if (driving) drive(dt);
     if (driving) checkDoors();   // a go-kart can go through a tunnel
+    syncWorld(dt);
     if (free) updateClimb(dt, res);
     player.setEnabled(free && !climbing);
     if (!scopeOn) player.update(dt, { walkable: res.footprint.walkable, avatar: (driving || thirdPerson) && !!avatar.model, groundY: climbing ? (x, z, y) => y : res.groundY });
@@ -359,9 +363,11 @@ addEventListener('keydown', (e) => { if (driving && e.key.toLowerCase() === 'e')
 function tryEnterKart(item) {
   const rec = current?.res.vehicles.find((v) => v.item === item);
   if (!rec || driving) return;
+  if (rec.remote?.gone || (rec.occupiedBy && rec.occupiedBy !== multi.identity())) { flashRoomName('Someone is driving this one', 1500); return; }
   const s = player.state;
   if (Math.hypot(s.x - rec.x, s.z - rec.z) > 3.5) { flashRoomName('Walk closer to get in', 1500); return; }
   driving = rec;
+  multi.sendObject(kartState(rec, multi.identity()));
   avatar.setShown(false);
   kartHud.hidden = false;
 }
@@ -396,6 +402,7 @@ function exitKart() {
   const side = Math.abs(v.z + rz * 1.1) <= 1.2 ? 1 : -1;
   const ex = v.x + side * rx * 1.1;
   const ez = v.z + side * rz * 1.1;
+  multi.sendObject(kartState(v, null));
   player.place(ex, ez, v.yaw, current.res.groundY(ex, ez, v.y));
   driving = null;
   kartHud.hidden = true;
@@ -447,3 +454,55 @@ function exitScope() {
 
 multi.init(scene, avatar);
 startScreen = setupStart(avatar, () => !!current && !busy);
+
+/* What another visitor needs to see of the kart you drive. */
+function kartState(v, driver) {
+  return {
+    kind: 'kart', id: v.item.id, model: v.item.model, title: v.item.title, length: v.item.length,
+    x: v.x, y: v.y, z: v.z, yaw: v.yaw, driver,
+  };
+}
+
+/* Something another visitor did in this room: a kart moved, was taken, or a pickup was taken. */
+function handleObject(o) {
+  if (!current) return;
+  const res = current.res;
+  if (o.kind === 'kart') {
+    const v = res.vehicles.find((r) => r.item.id === o.id);
+    if (v) { v.remote = o; return; }
+    if (!o.gone && o.model && !createdKarts.has(o.id)) {     // a kart that came in from another room
+      createdKarts.add(o.id);
+      res.late({
+        id: o.id, model: o.model, title: o.title ?? 'Go-kart', length: o.length ?? 1.3,
+        noPlinth: true, x: o.x, y: o.y ?? 0, z: o.z, ry: (o.yaw ?? 0) + Math.PI, drive: true,
+      });
+    }
+    return;
+  }
+  if (o.kind === 'pickup' && o.picked) {
+    grabbed.add(o.id);
+    const p = res.pickables.find((q) => q.userData.art?.pickup?.id === o.id);
+    if (p) { p.visible = false; res.pickables = res.pickables.filter((q) => q !== p); }
+  }
+}
+
+/* Moves the karts that other visitors drive or have left in place. Your own kart is never moved by others. */
+function syncWorld(dt) {
+  const k = 1 - Math.exp(-dt * 10);
+  for (const v of current.res.vehicles) {
+    const o = v.remote;
+    if (!o || v === driving) continue;
+    v.occupiedBy = o.driver ?? null;
+    v.pivot.visible = !o.gone;
+    if (o.gone) continue;
+    v.x += (o.x - v.x) * k;
+    v.z += (o.z - v.z) * k;
+    v.y = o.y ?? v.y;
+    v.yaw += Math.atan2(Math.sin(o.yaw - v.yaw), Math.cos(o.yaw - v.yaw)) * k;
+    v.pivot.position.set(v.x, v.y, v.z);
+    v.pivot.rotation.y = v.yaw + Math.PI;
+  }
+}
+
+multi.setSource(() => ({ state: player.state, look: avatar.look, kart: driving ? kartState(driving, multi.identity()) : null }));
+multi.onObject(handleObject);

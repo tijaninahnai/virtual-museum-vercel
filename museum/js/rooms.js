@@ -107,6 +107,7 @@ export async function buildRoom(data, extra = []) {
   (data.signs ?? []).forEach((s) => addSign(s, ctx));
   (data.murals ?? []).forEach((m) => addMural(m, ctx));
   (data.art ?? []).forEach((item) => addArt(item, ctx));
+  res.late = (item) => addObject(item, ctx);     // objects that other visitors bring in, like a kart from another room
   (data.objects ?? []).forEach((item) => addObject(item, ctx));
   extra.forEach((item) => addObject(item, ctx));
   (data.ropes ?? []).forEach((r) => addRope(r, ctx));
@@ -641,6 +642,19 @@ function addObject(item, ctx) {
   pending.push(
     loadModel(item.model).then((gltf) => {
       const model = gltf.scene;
+      if (item.recolour) {                       // repaint one part of a model, found by its material name
+        model.traverse((o) => {
+          if (!o.isMesh) return;
+          const mats = Array.isArray(o.material) ? o.material : [o.material];
+          const next = mats.map((m) => {
+            if (m.name !== item.recolour.material) return m;
+            const c = m.clone();
+            c.color.set(item.recolour.colour);
+            return c;
+          });
+          o.material = Array.isArray(o.material) ? next : next[0];
+        });
+      }
       model.traverse((o) => {
         // a mesh is hidden when it, or a part it belongs to, has a name listed in hideParts
         let n = o;
