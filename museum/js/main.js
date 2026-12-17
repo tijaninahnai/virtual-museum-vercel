@@ -1,6 +1,6 @@
 window.museumStarted = true;
 import * as THREE from 'three';
-import { buildRoom, disposeRoom, grabbed } from './rooms.js';
+import { preloadModels, buildRoom, disposeRoom, grabbed } from './rooms.js';
 import * as multi from './multiplayer.js';
 import { setupStart } from './start.js';
 import { createPlayer } from './player.js';
@@ -10,7 +10,7 @@ import { createAvatar, bindPanel } from './avatar.js';
 
 /* Renderer and scene. Brightness is tuned in rooms.json under "lighting". */
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.3;
 document.body.prepend(renderer.domElement);
@@ -242,6 +242,7 @@ async function boot() {
 
   avatar.setGender(avatar.look.gender);
   await enterRoom(json.start, roomsById[json.start].spawn);
+  preloadModels(json.rooms);            // the other rooms, one model at a time, after the first room is up
 }
 
 tick();

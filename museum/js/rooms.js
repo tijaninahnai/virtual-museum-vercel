@@ -6,6 +6,7 @@ const modelCache = new Map();          // each model file is downloaded and pars
 let PICTURES = [];                     // the pictures found in art/, already named as <room>_<number>_<title>
 let picturesLoaded = false;
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildFootprint, outlineFootprint, boundsRect, centroid, sideOf, subtract, WALL } from './footprint.js';
 
 const textureLoader = new THREE.TextureLoader();
@@ -94,6 +95,7 @@ export async function buildRoom(data, extra = []) {
   (data.doors ?? []).forEach((d) => addDoor(d, ctx));
   (data.tunnels ?? []).forEach((t) => addTunnel(t, ctx));
   (data.boxes ?? []).forEach((b) => addBox(b, ctx));
+  flushBoxes(res);
   (data.snow ?? []).forEach((s) => addSnow(s, ctx));
   // Pictures named <room>_<number>_<title> fill the frames of their room, in the order of their numbers
   if (data.frames) {
@@ -117,7 +119,8 @@ export async function buildRoom(data, extra = []) {
   (data.pools ?? []).forEach((p) => addPool(p, ctx));
   (data.flames ?? []).forEach((f) => addFlame(f, ctx));
 
-  await Promise.all(ctx.pending);
+  // the room appears after at most 1.5 s; models that are still loading arrive when they are ready
+  await Promise.race([Promise.all(ctx.pending), new Promise((done) => setTimeout(done, 1500))]);
   return res;
 }
 
@@ -674,8 +677,9 @@ function addObject(item, ctx) {
         ? item.length / Math.max(size.x, size.y, size.z)
         : (item.height ?? 1.2) / size.y;
 
-      model.scale.setScalar(k);
-      model.position.set(-center.x * k, -box.min.y * k, -center.z * k);
+      const zS = item.zScale ?? 1;                // depth multiplier, for shops that are deeper than they are wide
+      model.scale.set(k, k, k * zS);
+      model.position.set(-center.x * k, -box.min.y * k, -center.z * k * zS);
 
       const pivot = new THREE.Group();
       pivot.position.set(item.x, baseY, item.z);
@@ -1375,31 +1379,55 @@ function iceTexture() {
 }
 
 /* A simple piece of decor: a box, a round column, a ball, or a squashed sphere (snow). y is the bottom. */
+/* Decor boxes are collected per material and merged into one mesh per material: far fewer draw calls. */
 function addBox(b, { res }) {
   const see = b.opacity === undefined;
-  const Mat = b.glow ? THREE.MeshBasicMaterial : THREE.MeshStandardMaterial;
-  const mat = new Mat({
-    color: b.color ?? '#cccccc',
-    roughness: 0.6,
-    map: b.texture === 'ice' ? iceTexture() : b.texture === 'tile' ? tileTexture() : null,
-    transparent: !see,
-    opacity: see ? 1 : b.opacity,
-    depthWrite: see,
-  });
-  let mesh;
-  if (b.sphere) {
-    mesh = new THREE.Mesh(new THREE.SphereGeometry(b.w / 2, 14, 10), mat);
-    mesh.scale.y = b.squash ?? 1;
-    mesh.position.set(b.x, b.y + (b.w / 2) * (b.squash ?? 1), b.z);
-  } else if (b.round) {
-    mesh = new THREE.Mesh(new THREE.CylinderGeometry(b.w / 2, b.w / 2, b.h, 32), mat);
-    mesh.position.set(b.x, b.y + b.h / 2, b.z);
-  } else {
-    mesh = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), mat);
-    mesh.position.set(b.x, b.y + b.h / 2, b.z);
+  const key = [b.color ?? '#cccccc', b.texture ?? '', b.opacity ?? '', b.glow ? 'glow' : ''].join('|');
+  res.boxBatches ??= new Map();
+  let batch = res.boxBatches.get(key);
+  if (!batch) {
+    const Mat = b.glow ? THREE.MeshBasicMaterial : THREE.MeshStandardMaterial;
+    const mat = new Mat({
+      color: b.color ?? '#cccccc',
+      roughness: 0.6,
+      map: b.texture === 'ice' ? iceTexture() : b.texture === 'tile' ? tileTexture() : null,
+      transparent: !see,
+      opacity: see ? 1 : b.opacity,
+      depthWrite: see,
+    });
+    batch = { mat, geos: [] };
+    res.boxBatches.set(key, batch);
   }
-  mesh.rotation.y = b.ry ?? 0;
-  res.group.add(mesh);
+  let g;
+  if (b.sphere) {
+    const sq = b.squash ?? 1;
+    g = new THREE.SphereGeometry(b.w / 2, 14, 10);
+    g.scale(1, sq, 1);
+    g.translate(b.x, b.y + (b.w / 2) * sq, b.z);
+  } else if (b.round) {
+    g = new THREE.CylinderGeometry(b.w / 2, b.w / 2, b.h, 32);
+    if (b.ry) g.rotateY(b.ry);
+    g.translate(b.x, b.y + b.h / 2, b.z);
+  } else {
+    g = new THREE.BoxGeometry(b.w, b.h, b.d);
+    if (b.ry) g.rotateY(b.ry);
+    g.translate(b.x, b.y + b.h / 2, b.z);
+  }
+  batch.geos.push(g);
+}
+
+/* Merges the boxes of a room into one mesh per material. Called once, after all boxes are added. */
+function flushBoxes(res) {
+  if (!res.boxBatches) return;
+  for (const batch of res.boxBatches.values()) {
+    const merged = mergeGeometries(batch.geos, false);
+    if (merged) {
+      res.group.add(new THREE.Mesh(merged, batch.mat));
+    } else {
+      for (const g of batch.geos) res.group.add(new THREE.Mesh(g, batch.mat));
+    }
+  }
+  res.boxBatches = null;
 }
 
 /* Falling snowflakes in a box of the room. */
@@ -1442,4 +1470,16 @@ function tileTexture() {
   tileMap.repeat.set(16, 16);
   tileMap.colorSpace = THREE.SRGBColorSpace;
   return tileMap;
+}
+
+/* Downloads every model of every room in the background, one at a time, into the cache. */
+export async function preloadModels(roomList) {
+  const urls = [...new Set(roomList.flatMap((r) => [
+    ...(r.objects ?? []).map((o) => o.model),
+    r.environment?.model,
+  ]).filter(Boolean))];
+  for (const url of urls) {
+    if (!modelCache.has(url)) modelCache.set(url, gltfLoader.loadAsync(url));
+    await modelCache.get(url).catch(() => {});
+  }
 }
