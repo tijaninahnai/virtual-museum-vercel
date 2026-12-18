@@ -200,11 +200,13 @@ function makeOther(p) {
 
 /* The visitor's model, in the look they chose. A blue stand-in until that model is loaded. */
 function makeBody(look) {
-  const copy = avatarRef && avatarRef.copy ? avatarRef.copy(look?.gender) : null;
+  const gender = look?.gender ?? 'male';
+  const copy = avatarRef && avatarRef.copy ? avatarRef.copy(gender) : null;
   if (copy) {
     avatarRef.paint(copy, look ?? {});
     return { body: copy, real: true, baseY: copy.scale.y };
   }
+  if (avatarRef?.ensure) avatarRef.ensure(gender);
   return { body: placeholder(), real: false, baseY: 1 };
 }
 

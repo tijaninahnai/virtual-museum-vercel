@@ -694,7 +694,7 @@ function addObject(item, ctx) {
         pivot.rotation.y = (item.ry ?? 0) + tm * (item.spin ?? 0);
         pivot.rotation.z = Math.sin(tm * (item.bobSpeed ?? 1) * 0.5) * (item.sway ?? 0);
       });
-    }).catch(() => console.warn('Missing model:', item.model))
+    }).catch((err) => console.warn(`Could not load model ${item.model}:`, err))
   );
 }
 
@@ -1058,6 +1058,7 @@ function addFlame(f, { res }) {
 /* Raised platforms (a slab on columns) and ramps that climb to them. */
 function addPlatforms({ res, data }) {
   for (const p of data.platforms ?? []) {
+    if (p.collisionOnly) continue;
     const slab = new THREE.Mesh(
       new THREE.BoxGeometry(p.w, 0.3, p.d),
       new THREE.MeshStandardMaterial({ color: p.color ?? '#3a3430', roughness: 0.8 })
@@ -1099,7 +1100,7 @@ function addProp(p, { res, pending, blockers }) {
     st.position.set(p.x, (p.y ?? 0) + p.stand.h / 2, p.z);
     res.group.add(st);
   }
-  pending.push(gltfLoader.loadAsync(p.model).then((gltf) => {
+  pending.push(getModel(p.model).then((gltf) => {
     // A named piece from a pack (p.node), or the whole model. The piece is copied and reset to the origin.
     const found = p.node ? gltf.scene.getObjectByName(p.node) : gltf.scene;
     if (!found) console.warn('No piece named', p.node, 'in', p.model);
@@ -1119,7 +1120,7 @@ function addProp(p, { res, pending, blockers }) {
     pivot.add(model);
     res.group.add(pivot);
     if (p.block === 'mesh') blockers.push(...meshCells(pivot));   // solid where the model really is
-  }).catch(() => console.warn('Missing prop:', p.model)));
+  }).catch((err) => console.warn(`Could not load prop ${p.model}:`, err)));
 }
 
 /* Gas rising from a vent: small bubbles that swell and pop, and slow pale clouds. */
@@ -1235,7 +1236,7 @@ function addEnvironment(env, ctx) {
     pivot.position.set(r.x, h / 2, r.z);
     pivot.add(model);
     res.group.add(pivot);
-  }).catch(() => console.warn('Missing environment:', env.model)));
+  }).catch((err) => console.warn(`Could not load environment ${env.model}:`, err)));
 }
 
 /* Fills vertices that the file stores as NaN, from their neighbours, so no triangle vanishes. */
@@ -1298,8 +1299,19 @@ function addRope(r, { res }) {
 
 /* Each model file is loaded once and copied for each use, so going back into a room is quick. */
 function loadModel(url) {
-  if (!modelCache.has(url)) modelCache.set(url, gltfLoader.loadAsync(url));
-  return modelCache.get(url).then((gltf) => ({ scene: gltf.scene.clone(true) }));
+  return getModel(url).then((gltf) => ({ scene: gltf.scene.clone(true) }));
+}
+
+function getModel(url) {
+  if (!modelCache.has(url)) {
+    let request;
+    request = gltfLoader.loadAsync(url).catch((err) => {
+      if (modelCache.get(url) === request) modelCache.delete(url);
+      throw err;
+    });
+    modelCache.set(url, request);
+  }
+  return modelCache.get(url);
 }
 
 /* The art/ folder is read from its listing, so new pictures are found on the next page load. */
@@ -1479,7 +1491,10 @@ export async function preloadModels(roomList) {
     r.environment?.model,
   ]).filter(Boolean))];
   for (const url of urls) {
-    if (!modelCache.has(url)) modelCache.set(url, gltfLoader.loadAsync(url));
-    await modelCache.get(url).catch(() => {});
+    try {
+      await getModel(url);
+    } catch (err) {
+      console.warn(`Could not preload model ${url}:`, err);
+    }
   }
 }

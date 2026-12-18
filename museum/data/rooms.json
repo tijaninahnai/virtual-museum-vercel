@@ -921,7 +921,8 @@
           "spawn": {
             "x": -26,
             "z": 0,
-            "yaw": -1.5708
+            "yaw": -1.5708,
+            "y": 4.8
           }
         }
       ],
@@ -1168,6 +1169,14 @@
         {
           "x": 0,
           "z": 0,
+          "w": 56,
+          "d": 3,
+          "y": 4.8,
+          "collisionOnly": true
+        },
+        {
+          "x": 0,
+          "z": 0,
           "w": 240,
           "d": 240,
           "y": -0.05,
@@ -1190,7 +1199,7 @@
           "title": "Yellow go-kart",
           "x": -23.5,
           "z": -0.55,
-          "y": 0,
+          "y": 4.8,
           "noPlinth": true,
           "length": 1.3,
           "ry": 1.5708,
@@ -1202,7 +1211,7 @@
           "title": "Red go-kart",
           "x": -23.5,
           "z": 0.55,
-          "y": 0,
+          "y": 4.8,
           "noPlinth": true,
           "length": 1.3,
           "ry": 1.5708,
@@ -1218,7 +1227,7 @@
           "title": "Painting easels",
           "x": -20,
           "z": -1.1,
-          "y": 0,
+          "y": 4.8,
           "noPlinth": true,
           "length": 1.6,
           "ry": 0
@@ -1228,7 +1237,7 @@
           "title": "Picture frames (copy of the easels)",
           "x": -16,
           "z": -1.1,
-          "y": 0,
+          "y": 4.8,
           "noPlinth": true,
           "length": 1.6,
           "ry": 0,
@@ -1241,7 +1250,7 @@
           "title": "Telescope",
           "x": 8,
           "z": -1.25,
-          "y": 0,
+          "y": 4.8,
           "noPlinth": true,
           "height": 0.9,
           "ry": 3.14159,
@@ -1256,7 +1265,7 @@
           "title": "Telescope (Universal Studios)",
           "x": 20,
           "z": 1.25,
-          "y": 0,
+          "y": 4.8,
           "noPlinth": true,
           "height": 0.9,
           "ry": 0,
@@ -1425,7 +1434,8 @@
           "spawn": {
             "x": 26,
             "z": 0,
-            "yaw": 1.5708
+            "yaw": 1.5708,
+            "y": 4.8
           }
         }
       ],

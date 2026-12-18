@@ -40,6 +40,7 @@ function paint(root, colours) {
 export function createAvatar(scene, statusEl) {
   const look = { gender: 'male', shirt: '#3b6ea8', hair: '#2b1d14' };
   const cache = {};
+  const loading = {};
   let model = null;
   let shown = true;
   let scale = 1;
@@ -57,29 +58,35 @@ export function createAvatar(scene, statusEl) {
   /* Loads a character into the cache, without showing it. */
   async function ensure(gender) {
     if (cache[gender]) return true;
-    try {
-      const gltf = await loader.loadAsync(`models/${MODEL_FILES[gender]}`);
-      gltf.scene.traverse((o) => {
-        if (o.isMesh && !Array.isArray(o.material)) o.material = o.material.clone();
-      });
-      // Scale each model to a real height of 1.75 m, with its feet on the floor and centred on the spot
-      gltf.scene.updateMatrixWorld(true);
-      const raw = new THREE.Box3().setFromObject(gltf.scene);
-      gltf.scene.scale.setScalar(1.75 / raw.getSize(new THREE.Vector3()).y);
-      const holder = new THREE.Group();
-      holder.add(gltf.scene);
-      holder.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(holder);
-      const centre = box.getCenter(new THREE.Vector3());
-      gltf.scene.position.set(-centre.x, -box.min.y, -centre.z);
-      holder.visible = false;
-      scene.add(holder);
-      cache[gender] = holder;
-      return true;
-    } catch (err) {
-      console.warn(err);
-      return false;
-    }
+    if (loading[gender]) return loading[gender];
+    loading[gender] = (async () => {
+      try {
+        const gltf = await loader.loadAsync(`models/${MODEL_FILES[gender]}`);
+        gltf.scene.traverse((o) => {
+          if (o.isMesh && !Array.isArray(o.material)) o.material = o.material.clone();
+        });
+        // Scale each model to a real height of 1.75 m, with its feet on the floor and centred on the spot
+        gltf.scene.updateMatrixWorld(true);
+        const raw = new THREE.Box3().setFromObject(gltf.scene);
+        gltf.scene.scale.setScalar(1.75 / raw.getSize(new THREE.Vector3()).y);
+        const holder = new THREE.Group();
+        holder.add(gltf.scene);
+        holder.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(holder);
+        const centre = box.getCenter(new THREE.Vector3());
+        gltf.scene.position.set(-centre.x, -box.min.y, -centre.z);
+        holder.visible = false;
+        scene.add(holder);
+        cache[gender] = holder;
+        return true;
+      } catch (err) {
+        console.warn(`Could not load character model ${MODEL_FILES[gender]}:`, err);
+        return false;
+      } finally {
+        delete loading[gender];
+      }
+    })();
+    return loading[gender];
   }
 
   async function setGender(gender) {
