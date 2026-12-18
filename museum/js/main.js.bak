@@ -197,7 +197,7 @@ function checkDoors() {
   }
   if (armed) {
     armed = false;
-    enterRoom(door.to, door.spawn);
+    enterRoom(door.to, door.spawn, !!door.board);
   }
 }
 
@@ -411,7 +411,7 @@ function tryEnterKart(item) {
   if (rec.occupiedBy && rec.occupiedBy !== multi.identity()) { rideAlong(rec); return; }   // someone drives: sit behind if there is a seat
   driving = rec;
   multi.sendObject(kartState(rec, multi.identity()));
-  avatar.setShown(false);
+  avatar.setShown(!!item.rider);   // a motorcycle rider is seen on the bike, a kart driver is not
   kartHud.hidden = false;
 }
 
@@ -421,15 +421,22 @@ function rideAlong(rec) {
   if (rec.passenger && rec.passenger !== multi.identity()) { flashRoomName('Both seats are taken', 1500); return; }
   ridingAlong = rec;
   multi.sendObject({ ...kartState(rec, rec.occupiedBy), passenger: multi.identity() });
+  avatar.setShown(true);
   kartHud.hidden = false;
   flashRoomName('Riding along. E to get off', 2000);
 }
 
-/* While you ride along, you sit where the vehicle is. If the driver gets off, you get off too. */
+/* While you ride along, you sit just behind the driver. If the driver gets off, you get off too. */
 function followRide() {
   const v = ridingAlong;
   if (!v.occupiedBy) { rideOff(); return; }
-  Object.assign(player.state, { x: v.x, z: v.z, y: v.y, yaw: v.yaw });
+  const behind = 0.5;   // the driver faces along -sin(yaw), -cos(yaw), so behind is the opposite way
+  Object.assign(player.state, {
+    x: v.x + Math.sin(v.yaw) * behind,
+    z: v.z + Math.cos(v.yaw) * behind,
+    y: v.y + 0.55,
+    yaw: v.yaw,
+  });
 }
 
 /* Gets off the back of the vehicle, next to it. */
@@ -462,7 +469,8 @@ function drive(dt) {
   v.y = res.groundY(v.x, v.z, v.y);                                   // the kart follows the ground, up ramps too
   v.pivot.position.set(v.x, v.y, v.z);
   v.pivot.rotation.y = v.yaw + Math.PI;
-  Object.assign(player.state, { x: v.x, z: v.z, yaw: v.yaw, y: v.y });
+  const seat = v.item.rider ? 0.55 : 0;   // a rider sits higher on the bike
+  Object.assign(player.state, { x: v.x, z: v.z, yaw: v.yaw, y: v.y + seat });
 }
 
 function exitKart() {
