@@ -2925,11 +2925,12 @@
       },
       "train": {
         "model": "models/yogyakarta_station.glb",
-        "x": 72,
+        "x": 68.5,
         "z": 0,
+        "ry": -1.5708,
         "doorsOpen": true,
         "slide": {
-          "from": 40,
+          "from": -40,
           "to": 0,
           "exit": 40,
           "start": 1.5,
@@ -2938,32 +2939,32 @@
           "waitForX": 56
         },
         "deck": {
-          "x": 72,
-          "z": 0.05,
-          "w": 14.2,
-          "d": 6.5,
+          "x": 66.85,
+          "z": 0,
+          "w": 3.8,
+          "d": 14.2,
           "y": 0.88
         }
       },
       "board": {
-        "x": 73.65,
-        "z": 0.4,
+        "x": 68.1,
+        "z": 1.65,
         "radius": 1.0,
         "to": "prambanan",
         "spawn": {
           "x": 1.65,
-          "z": 28.8,
+          "z": 32.5,
           "y": 0.88,
-          "yaw": 3.1416
+          "yaw": 0
         }
       },
       "ramps": [
         {
           "axis": "x",
           "x0": 61.9,
-          "x1": 64.9,
-          "z": 1.65,
-          "w": 3,
+          "x1": 64.95,
+          "z": 0,
+          "w": 14.2,
           "from": 0,
           "to": 0.88,
           "color": "#8c8478"
@@ -3007,13 +3008,30 @@
       "drive": {
         "x": [
           -34,
-          -10
+          34
         ],
         "z": [
-          14,
-          35
-        ]
+          -50,
+          25
+        ],
+        "solid": true
       },
+      "rocks": [
+        {
+          "x": 0,
+          "z": -18,
+          "w": 60,
+          "d": 60,
+          "top": 14
+        },
+        {
+          "x": 0,
+          "z": 28.3,
+          "w": 19.8,
+          "d": 2.9,
+          "top": 4.5
+        }
+      ],
       "objects": [
         {
           "model": "models/prambanan.glb",
@@ -3028,27 +3046,29 @@
         {
           "model": "models/mbk_booster.glb",
           "title": "Motorcycle",
-          "x": -12,
-          "z": 26,
+          "x": -14,
+          "z": 20,
           "y": 0,
           "noPlinth": true,
           "length": 2.4,
           "ry": 3.14159,
           "drive": true,
-          "id": "prambanan-bike"
+          "id": "prambanan-bike",
+          "seats": 2
         }
       ],
       "train": {
         "model": "models/prambanan_station.glb",
         "x": 0,
         "z": 30,
+        "ry": 0,
         "doorsOpen": false,
         "openOnArrival": true,
         "deck": {
           "x": 0,
-          "z": 30.05,
+          "z": 31.65,
           "w": 14.2,
-          "d": 6.5,
+          "d": 3.8,
           "y": 0.88
         }
       },
@@ -3057,8 +3077,8 @@
           "axis": "x",
           "x0": -10.1,
           "x1": -7.1,
-          "z": 30.05,
-          "w": 6.5,
+          "z": 31.65,
+          "w": 3.8,
           "from": 0,
           "to": 0.88,
           "color": "#7a6e5c"
@@ -3066,9 +3086,9 @@
       ],
       "spawn": {
         "x": 1.65,
-        "z": 28.8,
+        "z": 32.5,
         "y": 0.88,
-        "yaw": 3.1416
+        "yaw": 0
       },
       "doors": [
         {
@@ -3078,8 +3098,8 @@
           "label": "Mall",
           "open": true,
           "spawn": {
-            "x": 68,
-            "z": 0.4,
+            "x": 66.85,
+            "z": 3,
             "y": 0.88,
             "yaw": 1.5708
           }
