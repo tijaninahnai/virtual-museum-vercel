@@ -642,8 +642,7 @@ function addObject(item, ctx) {
   res.anim.push((_, ramp) => { spot.intensity = base * ramp; });
   res.group.add(spot, spot.target);
 
-  pending.push(
-    loadModel(item.model).then((gltf) => {
+  const modelLoad = loadModel(item.model).then((gltf) => {
       const model = gltf.scene;
       if (item.recolour) {                       // repaint one part of a model, found by its material name
         model.traverse((o) => {
@@ -694,8 +693,8 @@ function addObject(item, ctx) {
         pivot.rotation.y = (item.ry ?? 0) + tm * (item.spin ?? 0);
         pivot.rotation.z = Math.sin(tm * (item.bobSpeed ?? 1) * 0.5) * (item.sway ?? 0);
       });
-    }).catch((err) => console.warn(`Could not load model ${item.model}:`, err))
-  );
+    }).catch((err) => console.warn(`Could not load model ${item.model}:`, err));
+  if (!item.defer) pending.push(modelLoad);
 }
 
 /* A picture on a wall, cropped to fill its box (centre crop). Unlit, so it keeps its colours. */
@@ -1077,6 +1076,7 @@ function addPlatforms({ res, data }) {
   }
 
   for (const r of data.ramps ?? []) {
+    if (r.collisionOnly) continue;
     if (r.axis === 'x') { addXRamp(r, res); continue; }
     const dy = r.to - r.from;
     const dz = r.z1 - r.z0;

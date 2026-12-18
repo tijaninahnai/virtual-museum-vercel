@@ -922,7 +922,7 @@
             "x": -26,
             "z": 0,
             "yaw": -1.5708,
-            "y": 0.85
+            "y": 0.62
           }
         }
       ],
@@ -1146,7 +1146,7 @@
         "x": -26,
         "z": 0,
         "yaw": -1.5708,
-        "y": 0.85
+        "y": 0.62
       },
       "theme": {
         "wall": "#8f9aa0",
@@ -1169,19 +1169,21 @@
         {
           "x": 0,
           "z": 0,
-          "w": 56,
-          "d": 3,
-          "y": 0.85,
-          "collisionOnly": true
-        },
-        {
-          "x": 0,
-          "z": 0,
           "w": 240,
           "d": 240,
           "y": -0.05,
           "color": "#2d6a7a"
         }
+      ],
+      "ramps": [
+        { "axis": "x", "x0": -28, "x1": -21, "z": 0, "w": 3, "from": 0.524, "to": 0.83, "collisionOnly": true },
+        { "axis": "x", "x0": -21, "x1": -14, "z": 0, "w": 3, "from": 0.83, "to": 1.048, "collisionOnly": true },
+        { "axis": "x", "x0": -14, "x1": -7, "z": 0, "w": 3, "from": 1.048, "to": 1.179, "collisionOnly": true },
+        { "axis": "x", "x0": -7, "x1": 0, "z": 0, "w": 3, "from": 1.179, "to": 1.223, "collisionOnly": true },
+        { "axis": "x", "x0": 0, "x1": 7, "z": 0, "w": 3, "from": 1.223, "to": 1.179, "collisionOnly": true },
+        { "axis": "x", "x0": 7, "x1": 14, "z": 0, "w": 3, "from": 1.179, "to": 1.048, "collisionOnly": true },
+        { "axis": "x", "x0": 14, "x1": 21, "z": 0, "w": 3, "from": 1.048, "to": 0.83, "collisionOnly": true },
+        { "axis": "x", "x0": 21, "x1": 28, "z": 0, "w": 3, "from": 0.83, "to": 0.524, "collisionOnly": true }
       ],
       "rocks": [],
       "objects": [
@@ -1199,7 +1201,7 @@
           "title": "Yellow go-kart",
           "x": -23.5,
           "z": -0.55,
-          "y": 0.85,
+          "y": 0.73,
           "noPlinth": true,
           "length": 1.3,
           "ry": 1.5708,
@@ -1211,7 +1213,7 @@
           "title": "Red go-kart",
           "x": -23.5,
           "z": 0.55,
-          "y": 0.85,
+          "y": 0.73,
           "noPlinth": true,
           "length": 1.3,
           "ry": 1.5708,
@@ -1227,7 +1229,7 @@
           "title": "Painting easels",
           "x": -20,
           "z": -1.1,
-          "y": 0.85,
+          "y": 0.87,
           "noPlinth": true,
           "length": 1.6,
           "ry": 0
@@ -1237,7 +1239,7 @@
           "title": "Picture frames (copy of the easels)",
           "x": -16,
           "z": -1.1,
-          "y": 0.85,
+          "y": 1.0,
           "noPlinth": true,
           "length": 1.6,
           "ry": 0,
@@ -1250,7 +1252,7 @@
           "title": "Telescope",
           "x": 8,
           "z": -1.25,
-          "y": 0.85,
+          "y": 1.17,
           "noPlinth": true,
           "height": 0.9,
           "ry": 3.14159,
@@ -1265,7 +1267,7 @@
           "title": "Telescope (Universal Studios)",
           "x": 20,
           "z": 1.25,
-          "y": 0.85,
+          "y": 0.87,
           "noPlinth": true,
           "height": 0.9,
           "ry": 0,
@@ -1383,6 +1385,22 @@
         ],
         [
           56,
+          -12
+        ],
+        [
+          64,
+          -12
+        ],
+        [
+          64,
+          12
+        ],
+        [
+          56,
+          12
+        ],
+        [
+          56,
           22
         ],
         [
@@ -1435,7 +1453,7 @@
             "x": 26,
             "z": 0,
             "yaw": 1.5708,
-            "y": 0.85
+            "y": 0.62
           }
         }
       ],
@@ -1971,12 +1989,13 @@
         {
           "model": "models/yogyakarta_station.glb",
           "title": "Yogyakarta station",
-          "x": 44,
+          "x": 60,
           "z": 0,
           "y": 0,
           "noPlinth": true,
           "length": 20,
-          "ry": 1.5707963267948966
+          "ry": 4.71238898038469,
+          "defer": true
         },
         {
           "model": "models/christmas_tree.glb",
