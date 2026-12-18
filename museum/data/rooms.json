@@ -922,7 +922,7 @@
             "x": -26,
             "z": 0,
             "yaw": -1.5708,
-            "y": 4.8
+            "y": 0.85
           }
         }
       ],
@@ -1146,7 +1146,7 @@
         "x": -26,
         "z": 0,
         "yaw": -1.5708,
-        "y": 4.8
+        "y": 0.85
       },
       "theme": {
         "wall": "#8f9aa0",
@@ -1171,7 +1171,7 @@
           "z": 0,
           "w": 56,
           "d": 3,
-          "y": 4.8,
+          "y": 0.85,
           "collisionOnly": true
         },
         {
@@ -1199,7 +1199,7 @@
           "title": "Yellow go-kart",
           "x": -23.5,
           "z": -0.55,
-          "y": 4.8,
+          "y": 0.85,
           "noPlinth": true,
           "length": 1.3,
           "ry": 1.5708,
@@ -1211,7 +1211,7 @@
           "title": "Red go-kart",
           "x": -23.5,
           "z": 0.55,
-          "y": 4.8,
+          "y": 0.85,
           "noPlinth": true,
           "length": 1.3,
           "ry": 1.5708,
@@ -1227,7 +1227,7 @@
           "title": "Painting easels",
           "x": -20,
           "z": -1.1,
-          "y": 4.8,
+          "y": 0.85,
           "noPlinth": true,
           "length": 1.6,
           "ry": 0
@@ -1237,7 +1237,7 @@
           "title": "Picture frames (copy of the easels)",
           "x": -16,
           "z": -1.1,
-          "y": 4.8,
+          "y": 0.85,
           "noPlinth": true,
           "length": 1.6,
           "ry": 0,
@@ -1250,7 +1250,7 @@
           "title": "Telescope",
           "x": 8,
           "z": -1.25,
-          "y": 4.8,
+          "y": 0.85,
           "noPlinth": true,
           "height": 0.9,
           "ry": 3.14159,
@@ -1265,7 +1265,7 @@
           "title": "Telescope (Universal Studios)",
           "x": 20,
           "z": 1.25,
-          "y": 4.8,
+          "y": 0.85,
           "noPlinth": true,
           "height": 0.9,
           "ry": 0,
@@ -1435,7 +1435,7 @@
             "x": 26,
             "z": 0,
             "yaw": 1.5708,
-            "y": 4.8
+            "y": 0.85
           }
         }
       ],
@@ -1906,6 +1906,16 @@
           "ry": 0
         },
         {
+          "model": "models/photobooth.glb",
+          "title": "Photobooth",
+          "x": 35,
+          "z": -6.5,
+          "y": 0,
+          "noPlinth": true,
+          "length": 2.5,
+          "ry": 0
+        },
+        {
           "model": "models/papa_rons.glb",
           "title": "Papa Rons",
           "x": 25,
@@ -1913,6 +1923,16 @@
           "y": 0,
           "noPlinth": true,
           "height": 2.6,
+          "ry": 3.141592653589793
+        },
+        {
+          "model": "models/flower_boutique_3m.glb",
+          "title": "Flower boutique",
+          "x": 35,
+          "z": 7,
+          "y": 0,
+          "noPlinth": true,
+          "length": 6.5,
           "ry": 3.141592653589793
         },
         {
@@ -1943,7 +1963,20 @@
           "y": 0,
           "noPlinth": true,
           "length": 10,
-          "ry": -1.5707963267948966
+          "ry": -1.5707963267948966,
+          "hideParts": [
+            "side_arch_door_glass_0"
+          ]
+        },
+        {
+          "model": "models/yogyakarta_station.glb",
+          "title": "Yogyakarta station",
+          "x": 44,
+          "z": 0,
+          "y": 0,
+          "noPlinth": true,
+          "length": 20,
+          "ry": 1.5707963267948966
         },
         {
           "model": "models/christmas_tree.glb",
