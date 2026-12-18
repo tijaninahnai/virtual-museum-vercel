@@ -4,9 +4,15 @@
 
 Browsers block the JSON, images and models when you open index.html directly. Serve the folder instead:
 
-    npx serve .
-    # or
-    python -m http.server 8000
+From the repository root:
+
+    python3 -m http.server 8000 --directory museum
+
+Or, from this `museum/` folder:
+
+    python3 -m http.server 8000
+
+If port 8000 is already in use, stop the existing server with Ctrl+C before starting another.
 
 ## Folders
 

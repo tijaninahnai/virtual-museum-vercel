@@ -643,57 +643,57 @@ function addObject(item, ctx) {
   res.group.add(spot, spot.target);
 
   const modelLoad = loadModel(item.model).then((gltf) => {
-      const model = gltf.scene;
-      if (item.recolour) {                       // repaint one part of a model, found by its material name
-        model.traverse((o) => {
-          if (!o.isMesh) return;
-          const mats = Array.isArray(o.material) ? o.material : [o.material];
-          const next = mats.map((m) => {
-            if (m.name !== item.recolour.material) return m;
-            const c = m.clone();
-            c.color.set(item.recolour.colour);
-            return c;
-          });
-          o.material = Array.isArray(o.material) ? next : next[0];
-        });
-      }
+    const model = gltf.scene;
+    if (item.recolour) {                       // repaint one part of a model, found by its material name
       model.traverse((o) => {
-        // a mesh is hidden when it, or a part it belongs to, has a name listed in hideParts
-        let n = o;
-        let hide = false;
-        while (n) { if (item.hideParts?.some((p) => (n.name || '').includes(p))) hide = true; n = n.parent; }
-        if (o.isMesh && hide) o.visible = false;
-        if (o.isMesh) for (const m of [].concat(o.material)) if (m) m.side = THREE.DoubleSide;   // seen from both sides
+        if (!o.isMesh) return;
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        const next = mats.map((m) => {
+          if (m.name !== item.recolour.material) return m;
+          const c = m.clone();
+          c.color.set(item.recolour.colour);
+          return c;
+        });
+        o.material = Array.isArray(o.material) ? next : next[0];
       });
-      for (const a of item.animate ?? []) {        // a part that turns, like the globe or the ferris wheel
-        const node = model.getObjectByName(a.name);
-        if (node) { const base = node.rotation[a.axis]; res.anim.push((tm) => { node.rotation[a.axis] = base + tm * a.speed; }); }
-      }
-      const box = new THREE.Box3().setFromObject(model);
-      const size = box.getSize(new THREE.Vector3());
-      const center = box.getCenter(new THREE.Vector3());
-      const k = item.length
-        ? item.length / Math.max(size.x, size.y, size.z)
-        : (item.height ?? 1.2) / size.y;
+    }
+    model.traverse((o) => {
+      // a mesh is hidden when it, or a part it belongs to, has a name listed in hideParts
+      let n = o;
+      let hide = false;
+      while (n) { if (item.hideParts?.some((p) => (n.name || '').includes(p))) hide = true; n = n.parent; }
+      if (o.isMesh && hide) o.visible = false;
+      if (o.isMesh) for (const m of [].concat(o.material)) if (m) m.side = THREE.DoubleSide;   // seen from both sides
+    });
+    for (const a of item.animate ?? []) {        // a part that turns, like the globe or the ferris wheel
+      const node = model.getObjectByName(a.name);
+      if (node) { const base = node.rotation[a.axis]; res.anim.push((tm) => { node.rotation[a.axis] = base + tm * a.speed; }); }
+    }
+    const box = new THREE.Box3().setFromObject(model);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const k = item.length
+      ? item.length / Math.max(size.x, size.y, size.z)
+      : (item.height ?? 1.2) / size.y;
 
-      const zS = item.zScale ?? 1;                // depth multiplier, for shops that are deeper than they are wide
-      model.scale.set(k, k, k * zS);
-      model.position.set(-center.x * k, -box.min.y * k, -center.z * k * zS);
+    const zS = item.zScale ?? 1;                // depth multiplier, for shops that are deeper than they are wide
+    model.scale.set(k, k, k * zS);
+    model.position.set(-center.x * k, -box.min.y * k, -center.z * k * zS);
 
-      const pivot = new THREE.Group();
-      pivot.position.set(item.x, baseY, item.z);
-      pivot.rotation.y = item.ry ?? 0;
-      pivot.add(model);
-      pivot.userData.art = item;
-      res.group.add(pivot);
-      res.pickables.push(pivot);
-      if (item.drive) res.vehicles.push({ item, pivot, x: item.x, y: item.y ?? 0, z: item.z, yaw: (item.ry ?? 0) - Math.PI, speed: 0 });   // driven by main.js
-      if (!item.drive) res.anim.push((tm) => {
-        pivot.position.y = baseY + Math.sin(tm * (item.bobSpeed ?? 1)) * (item.bob ?? 0);
-        pivot.rotation.y = (item.ry ?? 0) + tm * (item.spin ?? 0);
-        pivot.rotation.z = Math.sin(tm * (item.bobSpeed ?? 1) * 0.5) * (item.sway ?? 0);
-      });
-    }).catch((err) => console.warn(`Could not load model ${item.model}:`, err));
+    const pivot = new THREE.Group();
+    pivot.position.set(item.x, baseY, item.z);
+    pivot.rotation.y = item.ry ?? 0;
+    pivot.add(model);
+    pivot.userData.art = item;
+    res.group.add(pivot);
+    res.pickables.push(pivot);
+    if (item.drive) res.vehicles.push({ item, pivot, x: item.x, y: item.y ?? 0, z: item.z, yaw: (item.ry ?? 0) - Math.PI, speed: 0 });   // driven by main.js
+    if (!item.drive) res.anim.push((tm) => {
+      pivot.position.y = baseY + Math.sin(tm * (item.bobSpeed ?? 1)) * (item.bob ?? 0);
+      pivot.rotation.y = (item.ry ?? 0) + tm * (item.spin ?? 0);
+      pivot.rotation.z = Math.sin(tm * (item.bobSpeed ?? 1) * 0.5) * (item.sway ?? 0);
+    });
+  }).catch((err) => console.warn(`Could not load model ${item.model}:`, err));
   if (!item.defer) pending.push(modelLoad);
 }
 
