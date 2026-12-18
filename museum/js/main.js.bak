@@ -411,8 +411,36 @@ function tryEnterKart(item) {
   if (rec.occupiedBy && rec.occupiedBy !== multi.identity()) { rideAlong(rec); return; }   // someone drives: sit behind if there is a seat
   driving = rec;
   multi.sendObject(kartState(rec, multi.identity()));
-  avatar.setShown(!!item.rider);   // a motorcycle rider is seen on the bike, a kart driver is not
+  avatar.setShown(false);
   kartHud.hidden = false;
+}
+
+/* Sits on the back of a vehicle someone else drives. Your position follows the vehicle until you get off. */
+function rideAlong(rec) {
+  if ((rec.item.seats ?? 1) < 2) { flashRoomName('Someone is driving this one', 1500); return; }
+  if (rec.passenger && rec.passenger !== multi.identity()) { flashRoomName('Both seats are taken', 1500); return; }
+  ridingAlong = rec;
+  multi.sendObject({ ...kartState(rec, rec.occupiedBy), passenger: multi.identity() });
+  kartHud.hidden = false;
+  flashRoomName('Riding along. E to get off', 2000);
+}
+
+/* While you ride along, you sit where the vehicle is. If the driver gets off, you get off too. */
+function followRide() {
+  const v = ridingAlong;
+  if (!v.occupiedBy) { rideOff(); return; }
+  Object.assign(player.state, { x: v.x, z: v.z, y: v.y, yaw: v.yaw });
+}
+
+/* Gets off the back of the vehicle, next to it. */
+function rideOff() {
+  const v = ridingAlong;
+  if (!v) return;
+  ridingAlong = null;
+  if (v.passenger === multi.identity()) multi.sendObject({ ...kartState(v, v.occupiedBy), passenger: null });
+  player.place(v.x + Math.cos(v.yaw) * 1.1, v.z - Math.sin(v.yaw) * 1.1, v.yaw, current.res.groundY(v.x, v.z, v.y));
+  kartHud.hidden = true;
+  avatar.setShown(thirdPerson);
 }
 
 /* Sits on the back of a vehicle someone else drives. Your position follows the vehicle until you get off. */
