@@ -7,7 +7,7 @@ const loader = gltfLoader;
 const MODEL_FILES = { male: 'Tijani.glb', female: 'aulia.glb' };
 
 /* Which meshes are clothes and which are hair. The names come from the models. */
-const CLOTHES = /shirt|outfit|cloth|torso|jacket|polo|pants|shorts|suit/i;
+const CLOTHES = /shirt|outfit|cloth|torso|jacket|polo|pants|shorts|suit(?!case)/i;   // 'suitcase' is luggage, not clothes
 const HAIR = /hair/i;
 
 /* The original material of each mesh of the visitor, so a colour can be changed again and again. */
