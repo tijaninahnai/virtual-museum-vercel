@@ -1,0 +1,3163 @@
+{
+  "start": "terminal",
+  "lighting": {
+    "exposure": 1.3,
+    "fill": 1.0
+  },
+  "rooms": [
+    {
+      "id": "terminal",
+      "name": "Terminal",
+      "height": 6,
+      "shape": [
+        {
+          "x": 0,
+          "z": 0,
+          "w": 12,
+          "d": 40
+        }
+      ],
+      "theme": {
+        "wall": "#eef2f3",
+        "ceiling": "#f4f6f7",
+        "floor": "#c3ccd1",
+        "tiles": true,
+        "light": "#f2f8ff",
+        "ambient": 0.9,
+        "roomLight": 45,
+        "spot": 50,
+        "objectSpot": 70,
+        "dust": 60
+      },
+      "spawn": {
+        "x": 0,
+        "z": -18.8,
+        "yaw": 3.1416
+      },
+      "doors": [
+        {
+          "x": -4,
+          "z": -20,
+          "to": "north-gallery",
+          "label": "North Gallery",
+          "spawn": {
+            "x": 0,
+            "z": 6,
+            "yaw": 0
+          }
+        },
+        {
+          "x": 6,
+          "z": 0.5,
+          "to": "bromo",
+          "label": "Bromo",
+          "spawn": {
+            "x": 0,
+            "z": 5,
+            "yaw": 0
+          }
+        },
+        {
+          "x": 6,
+          "z": 3.5,
+          "to": "ijen",
+          "label": "Kawah Ijen",
+          "spawn": {
+            "x": 5,
+            "z": 9.5,
+            "yaw": 0
+          }
+        },
+        {
+          "x": 6,
+          "z": -7,
+          "to": "tumpak",
+          "label": "Tumpak Sewu",
+          "spawn": {
+            "x": 0,
+            "z": 5,
+            "yaw": 0
+          }
+        }
+      ],
+      "glazing": [
+        {
+          "side": "west",
+          "from": -19,
+          "to": 19,
+          "panel": 3,
+          "post": 0
+        }
+      ],
+      "windowView": {
+        "src": "art/sunset-view.jpg",
+        "repeatEvery": 8
+      },
+      "conveyors": [
+        {
+          "x": 0,
+          "z": -8,
+          "w": 4,
+          "d": 20,
+          "speed": 0.7
+        }
+      ],
+      "art": [
+        {
+          "type": "image",
+          "src": "art/painting1.jpg",
+          "title": "Painting One",
+          "x": 5.6,
+          "y": 1.8,
+          "z": -16,
+          "ry": -1.5708,
+          "w": 3
+        },
+        {
+          "type": "image",
+          "src": "art/painting2.jpg",
+          "title": "Painting Two",
+          "x": 5.6,
+          "y": 1.8,
+          "z": -10,
+          "ry": -1.5708,
+          "w": 3
+        }
+      ],
+      "signs": [
+        {
+          "text": "GATE 15",
+          "x": 0,
+          "y": 3.6,
+          "z": -14,
+          "ry": 3.1416,
+          "w": 1.6,
+          "h": 0.5,
+          "hang": true
+        },
+        {
+          "text": "GATE 03",
+          "x": 0,
+          "y": 3.6,
+          "z": -10,
+          "ry": 3.1416,
+          "w": 1.6,
+          "h": 0.5,
+          "hang": true
+        },
+        {
+          "text": "GATE 20",
+          "x": 0,
+          "y": 3.6,
+          "z": -6,
+          "ry": 3.1416,
+          "w": 1.6,
+          "h": 0.5,
+          "hang": true
+        },
+        {
+          "text": "GATE 23",
+          "x": 0,
+          "y": 3.6,
+          "z": -2,
+          "ry": 3.1416,
+          "w": 1.6,
+          "h": 0.5,
+          "hang": true
+        }
+      ],
+      "objects": [
+        {
+          "model": "models/plane.glb",
+          "title": "Aircraft",
+          "x": 0,
+          "z": 15,
+          "length": 8,
+          "ry": 3.1416,
+          "base": {
+            "w": 8,
+            "d": 8,
+            "h": 0.5,
+            "color": "#2a2f33"
+          },
+          "hover": 1.4,
+          "bob": 0.18,
+          "bobSpeed": 1.2,
+          "sway": 0.04
+        }
+      ],
+      "frames": [
+        {
+          "x": 5.6,
+          "y": 1.8,
+          "z": -4,
+          "ry": -1.5708,
+          "w": 3
+        },
+        {
+          "x": 5.6,
+          "y": 1.8,
+          "z": 9,
+          "ry": -1.5708,
+          "w": 3
+        },
+        {
+          "x": 5.6,
+          "y": 1.8,
+          "z": 16,
+          "ry": -1.5708,
+          "w": 3
+        }
+      ]
+    },
+    {
+      "id": "bromo",
+      "name": "Mount Bromo",
+      "height": 6,
+      "outline": [
+        [
+          -6,
+          8
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          4.5,
+          -6.362
+        ],
+        [
+          4.015,
+          -6.734
+        ],
+        [
+          3.5,
+          -7.062
+        ],
+        [
+          2.958,
+          -7.344
+        ],
+        [
+          2.394,
+          -7.578
+        ],
+        [
+          1.812,
+          -7.761
+        ],
+        [
+          1.216,
+          -7.894
+        ],
+        [
+          0.61,
+          -7.973
+        ],
+        [
+          0.0,
+          -8.0
+        ],
+        [
+          -0.61,
+          -7.973
+        ],
+        [
+          -1.216,
+          -7.894
+        ],
+        [
+          -1.812,
+          -7.761
+        ],
+        [
+          -2.394,
+          -7.578
+        ],
+        [
+          -2.958,
+          -7.344
+        ],
+        [
+          -3.5,
+          -7.062
+        ],
+        [
+          -4.015,
+          -6.734
+        ],
+        [
+          -4.5,
+          -6.362
+        ]
+      ],
+      "theme": {
+        "wall": "#c99c6e",
+        "ceiling": "#f1e2c4",
+        "floor": "#d2b07c",
+        "light": "#ffe6bd",
+        "ambient": 0.7,
+        "roomLight": 30,
+        "spot": 45,
+        "objectSpot": 90,
+        "dust": 50,
+        "smoke": {
+          "count": 18,
+          "height": 2.4,
+          "size": 1.6,
+          "color": "#e4dccd"
+        },
+        "background": "#e9d3a6",
+        "fog": {
+          "color": "#e3c99a",
+          "near": 8,
+          "far": 36
+        }
+      },
+      "spawn": {
+        "x": 0,
+        "z": 5,
+        "yaw": 0
+      },
+      "doors": [
+        {
+          "x": 0,
+          "z": 8,
+          "to": "terminal",
+          "label": "Terminal",
+          "spawn": {
+            "x": 3.6,
+            "z": 0.5,
+            "yaw": 1.5708
+          }
+        }
+      ],
+      "murals": [
+        {
+          "src": "art/bromo.jpg",
+          "chain": [
+            2,
+            18
+          ],
+          "center": [
+            0,
+            -1
+          ],
+          "y": 2.8,
+          "h": 5.2
+        }
+      ],
+      "objects": [
+        {
+          "model": "models/jeep.glb",
+          "title": "Jeep",
+          "x": 0,
+          "z": -1,
+          "length": 5,
+          "ry": 0,
+          "base": {
+            "w": 7,
+            "d": 7,
+            "h": 0.5,
+            "color": "#2b2f33"
+          },
+          "spin": 0.35
+        }
+      ],
+      "plants": [
+        {
+          "type": "cactus",
+          "x": -5.0,
+          "z": 6.2,
+          "s": 1.2,
+          "ry": 0.4
+        },
+        {
+          "type": "rock",
+          "x": -3.4,
+          "z": 6.6,
+          "s": 1.2
+        },
+        {
+          "type": "rock",
+          "x": 4.9,
+          "z": 6.4,
+          "s": 1.0
+        },
+        {
+          "type": "shrub",
+          "x": -4.2,
+          "z": 2.0,
+          "s": 1.1,
+          "color": "#7a7f4e",
+          "block": false
+        },
+        {
+          "type": "shrub",
+          "x": 3.9,
+          "z": 2.6,
+          "s": 1.0,
+          "color": "#7a7f4e",
+          "block": false
+        },
+        {
+          "type": "grass",
+          "x": -4.2,
+          "z": 0.6,
+          "s": 1.0
+        },
+        {
+          "type": "grass",
+          "x": 4.2,
+          "z": -0.6,
+          "s": 1.0
+        },
+        {
+          "type": "grass",
+          "x": -1.4,
+          "z": -6.6,
+          "s": 1.0
+        },
+        {
+          "type": "grass",
+          "x": 2.0,
+          "z": -6.8,
+          "s": 0.9
+        }
+      ],
+      "art": [],
+      "frames": [
+        {
+          "x": -4.244,
+          "y": 2.0,
+          "z": -4.958,
+          "ry": 1.466,
+          "w": 2.6
+        },
+        {
+          "x": 4.244,
+          "y": 2.0,
+          "z": -4.958,
+          "ry": -1.466,
+          "w": 2.6
+        },
+        {
+          "x": -4.766,
+          "y": 2.0,
+          "z": 0.042,
+          "ry": 1.466,
+          "w": 2.6
+        },
+        {
+          "x": 4.766,
+          "y": 2.0,
+          "z": 0.042,
+          "ry": -1.466,
+          "w": 2.6
+        },
+        {
+          "x": -5.289,
+          "y": 2.0,
+          "z": 5.042,
+          "ry": 1.466,
+          "w": 2.6
+        },
+        {
+          "x": 5.289,
+          "y": 2.0,
+          "z": 5.042,
+          "ry": -1.466,
+          "w": 2.6
+        }
+      ]
+    },
+    {
+      "id": "north-gallery",
+      "name": "North Gallery",
+      "height": 5,
+      "shape": [
+        {
+          "x": 0,
+          "z": 0,
+          "w": 20,
+          "d": 20
+        }
+      ],
+      "theme": {
+        "wall": "#2c3d4d",
+        "ceiling": "#e6eef5",
+        "floor": "#2a2a2a",
+        "light": "#cfe6ff",
+        "ambient": 0.8,
+        "roomLight": 35,
+        "spot": 50,
+        "objectSpot": 55,
+        "dust": 60
+      },
+      "spawn": {
+        "x": 0,
+        "z": 6,
+        "yaw": 0
+      },
+      "doors": [
+        {
+          "x": 0,
+          "z": 9,
+          "to": "terminal",
+          "label": "Terminal",
+          "spawn": {
+            "x": -4,
+            "z": -17.5,
+            "yaw": 3.1416
+          }
+        }
+      ],
+      "art": [
+        {
+          "type": "image",
+          "src": "art/painting1.jpg",
+          "title": "Painting One",
+          "x": 0,
+          "y": 1.8,
+          "z": -9.6,
+          "ry": 0,
+          "w": 3
+        }
+      ],
+      "objects": []
+    },
+    {
+      "id": "ijen",
+      "name": "Kawah Ijen",
+      "height": 6.5,
+      "shape": [
+        {
+          "x": 0,
+          "z": 0,
+          "w": 20,
+          "d": 24
+        }
+      ],
+      "theme": {
+        "wall": "#2a2420",
+        "ceiling": "#14110f",
+        "floor": "#2b2622",
+        "light": "#9fe6e0",
+        "ambient": 0.45,
+        "roomLight": 18,
+        "spot": 30,
+        "objectSpot": 40,
+        "dust": 40,
+        "smoke": {
+          "count": 6,
+          "height": 4,
+          "size": 2.2,
+          "color": "#c8c4a8"
+        },
+        "background": "#070c0d",
+        "fog": {
+          "color": "#0a1617",
+          "near": 8,
+          "far": 30
+        }
+      },
+      "spawn": {
+        "x": 5,
+        "z": 9.5,
+        "yaw": 0
+      },
+      "doors": [
+        {
+          "x": 5,
+          "z": 12,
+          "to": "terminal",
+          "label": "Terminal",
+          "spawn": {
+            "x": 3.6,
+            "z": 3.5,
+            "yaw": 1.5708
+          }
+        }
+      ],
+      "ramps": [
+        {
+          "x": 5,
+          "w": 3,
+          "z0": 8.5,
+          "z1": 4,
+          "from": 0,
+          "to": 3,
+          "color": "#2b2622"
+        }
+      ],
+      "platforms": [
+        {
+          "x": 5.5,
+          "z": -4,
+          "w": 9,
+          "d": 16,
+          "y": 3,
+          "color": "#3a3430",
+          "columns": [
+            [
+              1.5,
+              3.5
+            ],
+            [
+              9.5,
+              3.5
+            ],
+            [
+              1.5,
+              -11.5
+            ],
+            [
+              9.5,
+              -11.5
+            ]
+          ]
+        }
+      ],
+      "props": [
+        {
+          "model": "models/volcanic_wall.glb",
+          "x": -5,
+          "z": -11.2,
+          "ry": 0,
+          "height": 5
+        },
+        {
+          "model": "models/volcanic_wall_1.glb",
+          "x": -6,
+          "z": 11.2,
+          "ry": 0,
+          "height": 5
+        },
+        {
+          "model": "models/volcanic_wall_2.glb",
+          "x": 9.2,
+          "z": 8.5,
+          "ry": -1.5708,
+          "height": 5
+        },
+        {
+          "model": "models/volcanic_wall_3.glb",
+          "x": -9.2,
+          "z": 6.7,
+          "ry": 1.5708,
+          "height": 5
+        },
+        {
+          "model": "models/teal_skull_lake.glb",
+          "x": -5,
+          "z": -3,
+          "length": 10,
+          "ry": 0,
+          "block": "mesh"
+        },
+        {
+          "model": "models/sulfuric_boulders.glb",
+          "node": "SulfuricBoulder_0",
+          "x": 2.4,
+          "y": 3,
+          "z": -10.2,
+          "ry": 0.5,
+          "length": 1.6,
+          "block": "mesh",
+          "stand": {
+            "w": 1.6,
+            "d": 1.6,
+            "h": 0.8,
+            "color": "#5a4632"
+          }
+        },
+        {
+          "model": "models/sulfuric_boulders.glb",
+          "node": "SulfuricStone_2",
+          "x": 2.6,
+          "y": 3,
+          "z": -2.5,
+          "ry": 1.2,
+          "length": 0.7,
+          "block": "mesh",
+          "stand": {
+            "w": 1.0,
+            "d": 1.0,
+            "h": 0.6,
+            "color": "#5a4632"
+          }
+        },
+        {
+          "model": "models/sulfuric_boulders_buckets.glb",
+          "node": "SulfuricBucket_0",
+          "x": 8.2,
+          "y": 3,
+          "z": -2.0,
+          "ry": -0.3,
+          "length": 1.1,
+          "block": "mesh",
+          "stand": {
+            "w": 1.0,
+            "d": 1.0,
+            "h": 0.6,
+            "color": "#5a4632"
+          }
+        },
+        {
+          "model": "models/sulfuric_boulders_buckets.glb",
+          "node": "SulfuricBucket_1",
+          "x": 7.6,
+          "y": 3,
+          "z": 1.8,
+          "ry": 0.8,
+          "length": 1.0,
+          "block": "mesh",
+          "stand": {
+            "w": 1.0,
+            "d": 1.0,
+            "h": 0.6,
+            "color": "#5a4632"
+          }
+        }
+      ],
+      "vents": [
+        {
+          "x": -7,
+          "z": -5,
+          "bubbles": 12,
+          "clouds": 3
+        },
+        {
+          "x": -4,
+          "z": -1,
+          "bubbles": 12,
+          "clouds": 3
+        },
+        {
+          "x": -2,
+          "z": -6,
+          "bubbles": 10,
+          "clouds": 2
+        },
+        {
+          "x": -6,
+          "z": 0.5,
+          "bubbles": 10,
+          "clouds": 2
+        }
+      ],
+      "flames": [
+        {
+          "x": -3,
+          "z": 8,
+          "s": 1.0
+        },
+        {
+          "x": -7.5,
+          "z": -10,
+          "s": 1.0
+        }
+      ],
+      "plants": [],
+      "signs": [
+        {
+          "text": "KAWAH IJEN",
+          "x": 5,
+          "y": 4.6,
+          "z": 7,
+          "ry": 0,
+          "w": 4,
+          "h": 1.0,
+          "hang": true
+        }
+      ],
+      "pickups": [
+        {
+          "id": "light",
+          "label": "Light"
+        }
+      ],
+      "art": [],
+      "objects": [
+        {
+          "model": "models/helmet.glb",
+          "title": "Helmet",
+          "x": 0.5,
+          "z": 8.5,
+          "length": 0.45,
+          "ry": 0,
+          "base": {
+            "w": 1.0,
+            "d": 1.0,
+            "h": 0.8,
+            "color": "#2a2d30"
+          },
+          "pickup": {
+            "id": "helmet",
+            "label": "Helmet"
+          }
+        },
+        {
+          "model": "models/mask.glb",
+          "title": "Gas mask",
+          "x": 2.0,
+          "z": 8.5,
+          "length": 0.4,
+          "ry": 0,
+          "base": {
+            "w": 1.0,
+            "d": 1.0,
+            "h": 0.8,
+            "color": "#2a2d30"
+          },
+          "pickup": {
+            "id": "mask",
+            "label": "Gas mask"
+          }
+        },
+        {
+          "model": "models/kawah_ijen.glb",
+          "title": "Kawah Ijen model",
+          "x": 6.5,
+          "z": -8,
+          "y": 3,
+          "noPlinth": true,
+          "hover": 0,
+          "height": 1.2,
+          "ry": 0,
+          "solid": {
+            "w": 1.6,
+            "d": 1.6,
+            "h": 1.5
+          }
+        }
+      ],
+      "frames": [
+        {
+          "x": 9.6,
+          "y": 4.6,
+          "z": -9.5,
+          "ry": -1.5708,
+          "w": 2.2
+        },
+        {
+          "x": 9.6,
+          "y": 4.6,
+          "z": -5.5,
+          "ry": -1.5708,
+          "w": 2.2
+        },
+        {
+          "x": 9.6,
+          "y": 4.6,
+          "z": -1.5,
+          "ry": -1.5708,
+          "w": 2.2
+        }
+      ]
+    },
+    {
+      "id": "tumpak",
+      "name": "Tumpak Sewu",
+      "height": 12,
+      "shape": [
+        {
+          "x": 0,
+          "z": 0,
+          "w": 20,
+          "d": 20
+        }
+      ],
+      "theme": {
+        "wall": "#3f5a4a",
+        "ceiling": "#c9d8dc",
+        "floor": "#2f4a3a",
+        "light": "#dff3ff",
+        "ambient": 1.0,
+        "roomLight": 30,
+        "spot": 30,
+        "objectSpot": 0,
+        "dust": 30,
+        "smoke": {
+          "count": 12,
+          "height": 3,
+          "size": 2.5,
+          "color": "#e9f4ff"
+        },
+        "background": "#8fb6c4",
+        "fog": {
+          "color": "#a9cbd6",
+          "near": 14,
+          "far": 40
+        }
+      },
+      "environment": {
+        "model": "models/high_waterfall.glb",
+        "fit": "cover"
+      },
+      "spawn": {
+        "x": 0,
+        "z": 5,
+        "yaw": 0
+      },
+      "doors": [
+        {
+          "x": 0,
+          "z": 10,
+          "to": "terminal",
+          "label": "Terminal",
+          "spawn": {
+            "x": 3.5,
+            "z": -7,
+            "yaw": 1.5708
+          }
+        },
+        {
+          "x": 0,
+          "z": -10,
+          "to": "barelang",
+          "label": "Barelang Bridge",
+          "spawn": {
+            "x": -26,
+            "z": 0,
+            "yaw": -1.5708,
+            "y": 0.62
+          }
+        }
+      ],
+      "art": [],
+      "objects": [],
+      "platforms": [],
+      "ramps": [],
+      "rocks": [
+        {
+          "x": 0,
+          "z": -2.95,
+          "w": 6.6,
+          "d": 4.0,
+          "top": 11.5,
+          "walk": true
+        },
+        {
+          "x": -5.75,
+          "z": 9.25,
+          "w": 8.5,
+          "d": 1.5,
+          "top": 12
+        },
+        {
+          "x": 5.75,
+          "z": 9.25,
+          "w": 8.5,
+          "d": 1.5,
+          "top": 12
+        },
+        {
+          "x": -9.25,
+          "z": 5.75,
+          "w": 1.5,
+          "d": 8.5,
+          "top": 12
+        },
+        {
+          "x": 9.25,
+          "z": 7,
+          "w": 1.5,
+          "d": 6,
+          "top": 12
+        }
+      ],
+      "ropes": [
+        {
+          "x": -3.0,
+          "z": -1.2,
+          "top": 11.5,
+          "standZ": -0.3
+        },
+        {
+          "x": 3.0,
+          "z": -1.2,
+          "top": 11.5,
+          "standZ": -0.3
+        }
+      ],
+      "plants": [
+        {
+          "type": "shrub",
+          "x": -4.6,
+          "z": 1.2,
+          "s": 1.1,
+          "color": "#7a7f4e",
+          "block": false
+        },
+        {
+          "type": "shrub",
+          "x": 4.6,
+          "z": 1.2,
+          "s": 1.0,
+          "color": "#7a7f4e",
+          "block": false
+        },
+        {
+          "type": "rock",
+          "x": -3.2,
+          "z": 6.6,
+          "s": 1.2,
+          "color": "#4a4038",
+          "block": true
+        },
+        {
+          "type": "rock",
+          "x": 4.8,
+          "z": 6.4,
+          "s": 1.0,
+          "color": "#4a4038",
+          "block": true
+        }
+      ],
+      "frames": [
+        {
+          "x": -6,
+          "y": 3.0,
+          "z": -8.3,
+          "ry": 0,
+          "w": 1.1
+        },
+        {
+          "x": -6,
+          "y": 6.5,
+          "z": -8.3,
+          "ry": 0,
+          "w": 1.1
+        },
+        {
+          "x": -3,
+          "y": 3.0,
+          "z": -8.3,
+          "ry": 0,
+          "w": 1.1
+        },
+        {
+          "x": -3,
+          "y": 6.5,
+          "z": -8.3,
+          "ry": 0,
+          "w": 1.1
+        },
+        {
+          "x": 0,
+          "y": 3.0,
+          "z": -8.3,
+          "ry": 0,
+          "w": 1.1
+        },
+        {
+          "x": 0,
+          "y": 6.5,
+          "z": -8.3,
+          "ry": 0,
+          "w": 1.1
+        },
+        {
+          "x": 3,
+          "y": 3.0,
+          "z": -8.3,
+          "ry": 0,
+          "w": 1.1
+        },
+        {
+          "x": 3,
+          "y": 6.5,
+          "z": -8.3,
+          "ry": 0,
+          "w": 1.1
+        },
+        {
+          "x": 6,
+          "y": 3.0,
+          "z": -8.3,
+          "ry": 0,
+          "w": 1.1
+        },
+        {
+          "x": 6,
+          "y": 6.5,
+          "z": -8.3,
+          "ry": 0,
+          "w": 1.1
+        },
+        {
+          "x": -2.0,
+          "y": 4.0,
+          "z": -1.37,
+          "ry": 0,
+          "w": 1.1
+        },
+        {
+          "x": -2.0,
+          "y": 7.5,
+          "z": -1.37,
+          "ry": 0,
+          "w": 1.1
+        },
+        {
+          "x": 2.0,
+          "y": 4.0,
+          "z": -1.37,
+          "ry": 0,
+          "w": 1.1
+        },
+        {
+          "x": 2.0,
+          "y": 7.5,
+          "z": -1.37,
+          "ry": 0,
+          "w": 1.1
+        }
+      ],
+      "floorY": 0.8
+    },
+    {
+      "id": "barelang",
+      "name": "Barelang Bridge",
+      "outline": [
+        [
+          -28,
+          -1.5
+        ],
+        [
+          28,
+          -1.5
+        ],
+        [
+          28,
+          1.5
+        ],
+        [
+          -28,
+          1.5
+        ]
+      ],
+      "height": 9,
+      "open": true,
+      "wallHeight": 2.2,
+      "spawn": {
+        "x": -26,
+        "z": 0,
+        "yaw": -1.5708,
+        "y": 0.62
+      },
+      "theme": {
+        "wall": "#8f9aa0",
+        "ceiling": "#dfe9ef",
+        "floor": "#7d7d7d",
+        "light": "#fff3dc",
+        "ambient": 1.1,
+        "roomLight": 25,
+        "spot": 25,
+        "objectSpot": 20,
+        "dust": 0,
+        "background": "#9ccbdc",
+        "fog": {
+          "color": "#bcdde8",
+          "near": 60,
+          "far": 115
+        }
+      },
+      "platforms": [
+        {
+          "x": 0,
+          "z": 0,
+          "w": 240,
+          "d": 240,
+          "y": -0.05,
+          "color": "#2d6a7a"
+        }
+      ],
+      "ramps": [
+        {
+          "axis": "x",
+          "x0": -28,
+          "x1": -21,
+          "z": 0,
+          "w": 3,
+          "from": 0.524,
+          "to": 0.83,
+          "collisionOnly": true
+        },
+        {
+          "axis": "x",
+          "x0": -21,
+          "x1": -14,
+          "z": 0,
+          "w": 3,
+          "from": 0.83,
+          "to": 1.048,
+          "collisionOnly": true
+        },
+        {
+          "axis": "x",
+          "x0": -14,
+          "x1": -7,
+          "z": 0,
+          "w": 3,
+          "from": 1.048,
+          "to": 1.179,
+          "collisionOnly": true
+        },
+        {
+          "axis": "x",
+          "x0": -7,
+          "x1": 0,
+          "z": 0,
+          "w": 3,
+          "from": 1.179,
+          "to": 1.223,
+          "collisionOnly": true
+        },
+        {
+          "axis": "x",
+          "x0": 0,
+          "x1": 7,
+          "z": 0,
+          "w": 3,
+          "from": 1.223,
+          "to": 1.179,
+          "collisionOnly": true
+        },
+        {
+          "axis": "x",
+          "x0": 7,
+          "x1": 14,
+          "z": 0,
+          "w": 3,
+          "from": 1.179,
+          "to": 1.048,
+          "collisionOnly": true
+        },
+        {
+          "axis": "x",
+          "x0": 14,
+          "x1": 21,
+          "z": 0,
+          "w": 3,
+          "from": 1.048,
+          "to": 0.83,
+          "collisionOnly": true
+        },
+        {
+          "axis": "x",
+          "x0": 21,
+          "x1": 28,
+          "z": 0,
+          "w": 3,
+          "from": 0.83,
+          "to": 0.524,
+          "collisionOnly": true
+        }
+      ],
+      "rocks": [],
+      "objects": [
+        {
+          "model": "models/barelang_bridge.glb",
+          "title": "Barelang Bridge",
+          "x": 1.21,
+          "z": 0,
+          "y": -5.57,
+          "noPlinth": true,
+          "length": 95.23
+        },
+        {
+          "model": "models/yellow_gokart.glb",
+          "title": "Yellow go-kart",
+          "x": -23.5,
+          "z": -0.55,
+          "y": 0.73,
+          "noPlinth": true,
+          "length": 1.3,
+          "ry": 1.5708,
+          "drive": true,
+          "id": "yellow-kart"
+        },
+        {
+          "model": "models/red_gokart.glb",
+          "title": "Red go-kart",
+          "x": -23.5,
+          "z": 0.55,
+          "y": 0.73,
+          "noPlinth": true,
+          "length": 1.3,
+          "ry": 1.5708,
+          "drive": true,
+          "id": "red-kart",
+          "recolour": {
+            "material": "kart_body_yellow",
+            "colour": "#c62828"
+          }
+        },
+        {
+          "model": "models/painting_easels.glb",
+          "title": "Painting easels",
+          "x": -20,
+          "z": -1.1,
+          "y": 0.87,
+          "noPlinth": true,
+          "length": 1.6,
+          "ry": 0
+        },
+        {
+          "model": "models/painting_easels.glb",
+          "title": "Picture frames (copy of the easels)",
+          "x": -16,
+          "z": -1.1,
+          "y": 1.0,
+          "noPlinth": true,
+          "length": 1.6,
+          "ry": 0,
+          "hideParts": [
+            "stretched_canvas"
+          ]
+        },
+        {
+          "model": "models/telescope.glb",
+          "title": "Telescope",
+          "x": 8,
+          "z": -1.25,
+          "y": 1.17,
+          "noPlinth": true,
+          "height": 0.9,
+          "ry": 3.14159,
+          "scope": {
+            "x": 0,
+            "y": 6,
+            "z": -40
+          }
+        },
+        {
+          "model": "models/telescope.glb",
+          "title": "Telescope (Universal Studios)",
+          "x": 20,
+          "z": 1.25,
+          "y": 0.87,
+          "noPlinth": true,
+          "height": 0.9,
+          "ry": 0,
+          "scope": {
+            "x": 14,
+            "y": 6,
+            "z": 60
+          }
+        },
+        {
+          "model": "models/ocarina_beach.glb",
+          "title": "Ocarina Beach",
+          "x": 0,
+          "z": -40,
+          "y": 0,
+          "noPlinth": true,
+          "length": 30,
+          "ry": 0
+        },
+        {
+          "model": "models/universal_studio.glb",
+          "title": "Universal Studios Singapore",
+          "x": 14,
+          "z": 60,
+          "y": 0,
+          "noPlinth": true,
+          "length": 40,
+          "ry": 3.141592653589793,
+          "animate": [
+            {
+              "name": "UniversalGlobeRotor",
+              "axis": "y",
+              "speed": 0.45
+            },
+            {
+              "name": "UniversalTextRingRotor",
+              "axis": "y",
+              "speed": -0.35
+            },
+            {
+              "name": "FerrisWheelRotor",
+              "axis": "z",
+              "speed": 0.14
+            }
+          ]
+        }
+      ],
+      "doors": [
+        {
+          "x": -28,
+          "z": 0,
+          "to": "tumpak",
+          "label": "Tumpak Sewu",
+          "tunnel": true,
+          "spawn": {
+            "x": 0,
+            "z": -7.8,
+            "yaw": 3.14159
+          }
+        },
+        {
+          "x": 28,
+          "z": 0,
+          "to": "mall",
+          "label": "Mall",
+          "tunnel": true,
+          "spawn": {
+            "x": -27,
+            "z": 0,
+            "yaw": -1.5708
+          }
+        }
+      ],
+      "visitorScale": 0.5,
+      "wallOpacity": 0.25,
+      "drive": {
+        "x": [
+          -27,
+          27
+        ],
+        "z": [
+          -1.1,
+          1.1
+        ]
+      }
+    },
+    {
+      "id": "mall",
+      "name": "Mall",
+      "height": 6,
+      "outline": [
+        [
+          -30,
+          -4
+        ],
+        [
+          22,
+          -4
+        ],
+        [
+          22,
+          -8
+        ],
+        [
+          40,
+          -8
+        ],
+        [
+          40,
+          -22
+        ],
+        [
+          56,
+          -22
+        ],
+        [
+          56,
+          -12
+        ],
+        [
+          88,
+          -12
+        ],
+        [
+          88,
+          12
+        ],
+        [
+          56,
+          12
+        ],
+        [
+          56,
+          22
+        ],
+        [
+          40,
+          22
+        ],
+        [
+          40,
+          8
+        ],
+        [
+          22,
+          8
+        ],
+        [
+          22,
+          4
+        ],
+        [
+          -30,
+          4
+        ]
+      ],
+      "wallOpacity": 0.35,
+      "spawn": {
+        "x": -27,
+        "z": 0,
+        "yaw": -1.5708
+      },
+      "theme": {
+        "wall": "#e8e2d6",
+        "ceiling": "#f7f3ea",
+        "floor": "#8c8478",
+        "light": "#fff3dc",
+        "ambient": 1.1,
+        "roomLight": 30,
+        "spot": 20,
+        "objectSpot": 15,
+        "dust": 0,
+        "background": "#9fd3ff"
+      },
+      "doors": [
+        {
+          "x": -30,
+          "z": 0,
+          "to": "barelang",
+          "label": "Bridge",
+          "tunnel": true,
+          "spawn": {
+            "x": 26,
+            "z": 0,
+            "yaw": 1.5708,
+            "y": 0.62
+          }
+        }
+      ],
+      "frames": [
+        {
+          "x": -26,
+          "y": 2.2,
+          "z": -2.45,
+          "ry": 0,
+          "w": 1.1
+        },
+        {
+          "x": -22,
+          "y": 2.2,
+          "z": -2.45,
+          "ry": 0,
+          "w": 1.1
+        },
+        {
+          "x": -18,
+          "y": 2.2,
+          "z": -2.45,
+          "ry": 0,
+          "w": 1.1
+        },
+        {
+          "x": -26,
+          "y": 2.2,
+          "z": 2.45,
+          "ry": 3.141592653589793,
+          "w": 1.1
+        },
+        {
+          "x": -22,
+          "y": 2.2,
+          "z": 2.45,
+          "ry": 3.141592653589793,
+          "w": 1.1
+        },
+        {
+          "x": -18,
+          "y": 2.2,
+          "z": 2.45,
+          "ry": 3.141592653589793,
+          "w": 1.1
+        },
+        {
+          "x": 40.4,
+          "y": 2.2,
+          "z": -10,
+          "ry": 1.5707963267948966,
+          "w": 1.1
+        },
+        {
+          "x": 40.4,
+          "y": 2.2,
+          "z": -14,
+          "ry": 1.5707963267948966,
+          "w": 1.1
+        },
+        {
+          "x": 40.4,
+          "y": 2.2,
+          "z": -18,
+          "ry": 1.5707963267948966,
+          "w": 1.1
+        },
+        {
+          "x": 40.4,
+          "y": 2.2,
+          "z": 11,
+          "ry": 1.5707963267948966,
+          "w": 1.1
+        },
+        {
+          "x": 40.4,
+          "y": 2.2,
+          "z": 15,
+          "ry": 1.5707963267948966,
+          "w": 1.1
+        },
+        {
+          "x": 40.4,
+          "y": 2.2,
+          "z": 19,
+          "ry": 1.5707963267948966,
+          "w": 1.1
+        },
+        {
+          "x": 55.6,
+          "y": 2.2,
+          "z": -20,
+          "ry": -1.5707963267948966,
+          "w": 1.1
+        },
+        {
+          "x": 55.6,
+          "y": 2.2,
+          "z": -16,
+          "ry": -1.5707963267948966,
+          "w": 1.1
+        },
+        {
+          "x": 55.6,
+          "y": 2.2,
+          "z": -12,
+          "ry": -1.5707963267948966,
+          "w": 1.1
+        },
+        {
+          "x": 55.6,
+          "y": 2.2,
+          "z": 12,
+          "ry": -1.5707963267948966,
+          "w": 1.1
+        },
+        {
+          "x": 55.6,
+          "y": 2.2,
+          "z": 16,
+          "ry": -1.5707963267948966,
+          "w": 1.1
+        },
+        {
+          "x": 55.6,
+          "y": 2.2,
+          "z": 20,
+          "ry": -1.5707963267948966,
+          "w": 1.1
+        },
+        {
+          "x": 42,
+          "y": 2.2,
+          "z": 21.6,
+          "ry": 3.141592653589793,
+          "w": 1.1
+        },
+        {
+          "x": 54,
+          "y": 2.2,
+          "z": 21.6,
+          "ry": 3.141592653589793,
+          "w": 1.1
+        },
+        {
+          "x": 38.5,
+          "y": 2.2,
+          "z": 7.6,
+          "ry": 3.141592653589793,
+          "w": 1.1
+        }
+      ],
+      "rocks": [
+        {
+          "x": -9.8,
+          "z": 3.0,
+          "w": 40.4,
+          "d": 1.0,
+          "top": 2.5
+        },
+        {
+          "x": -9.8,
+          "z": -3.0,
+          "w": 40.4,
+          "d": 1.0,
+          "top": 2.5
+        },
+        {
+          "x": -9.8,
+          "z": 2.0,
+          "w": 40.4,
+          "d": 0.06,
+          "top": 1.0
+        },
+        {
+          "x": -9.8,
+          "z": -2.0,
+          "w": 40.4,
+          "d": 0.06,
+          "top": 1.0
+        },
+        {
+          "x": 17.461,
+          "z": 0.992,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 17.289,
+          "z": 1.464,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 17.053,
+          "z": 1.908,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 16.758,
+          "z": 2.314,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 16.409,
+          "z": 2.675,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 16.013,
+          "z": 2.985,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 15.578,
+          "z": 3.236,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 15.112,
+          "z": 3.424,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 14.625,
+          "z": 3.545,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 14.126,
+          "z": 3.598,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 13.624,
+          "z": 3.58,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 13.129,
+          "z": 3.493,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 12.651,
+          "z": 3.338,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 12.2,
+          "z": 3.118,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 11.784,
+          "z": 2.837,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 11.41,
+          "z": 2.501,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 11.088,
+          "z": 2.116,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 10.821,
+          "z": 1.69,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 10.617,
+          "z": 1.231,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 10.617,
+          "z": -1.231,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 10.821,
+          "z": -1.69,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 11.088,
+          "z": -2.116,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 11.41,
+          "z": -2.501,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 11.784,
+          "z": -2.837,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 12.2,
+          "z": -3.118,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 12.651,
+          "z": -3.338,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 13.129,
+          "z": -3.493,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 13.624,
+          "z": -3.58,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 14.126,
+          "z": -3.598,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 14.625,
+          "z": -3.545,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 15.112,
+          "z": -3.424,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 15.578,
+          "z": -3.236,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 16.013,
+          "z": -2.985,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 16.409,
+          "z": -2.675,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 16.758,
+          "z": -2.314,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 17.053,
+          "z": -1.908,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 17.289,
+          "z": -1.464,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        },
+        {
+          "x": 17.461,
+          "z": -0.992,
+          "w": 0.3,
+          "d": 0.3,
+          "top": 1.0
+        }
+      ],
+      "objects": [
+        {
+          "model": "models/dondon.glb",
+          "title": "Dondon",
+          "x": 25,
+          "z": -7,
+          "y": 0,
+          "noPlinth": true,
+          "height": 5.0,
+          "ry": 0
+        },
+        {
+          "model": "models/bookstore.glb",
+          "title": "Bookstore",
+          "x": 31.5,
+          "z": -7,
+          "y": 0,
+          "noPlinth": true,
+          "height": 4.5,
+          "ry": 0
+        },
+        {
+          "model": "models/photobooth.glb",
+          "title": "Photobooth",
+          "x": 35,
+          "z": -6.5,
+          "y": 0,
+          "noPlinth": true,
+          "length": 2.5,
+          "ry": 0
+        },
+        {
+          "model": "models/papa_rons.glb",
+          "title": "Papa Rons",
+          "x": 25,
+          "z": 7,
+          "y": 0,
+          "noPlinth": true,
+          "height": 2.6,
+          "ry": 3.141592653589793
+        },
+        {
+          "model": "models/flower_boutique_3m.glb",
+          "title": "Flower boutique",
+          "x": 35,
+          "z": 7,
+          "y": 0,
+          "noPlinth": true,
+          "length": 6.5,
+          "ry": 3.141592653589793
+        },
+        {
+          "model": "models/cinema.glb",
+          "title": "Cinema",
+          "x": 48,
+          "z": -15,
+          "y": 0,
+          "noPlinth": true,
+          "length": 10.5,
+          "ry": 0
+        },
+        {
+          "model": "models/bowling.glb",
+          "title": "Bowling",
+          "x": 48,
+          "z": 15,
+          "y": 0,
+          "noPlinth": true,
+          "length": 12,
+          "ry": 3.141592653589793
+        },
+        {
+          "model": "models/mall_entrance.glb",
+          "title": "Mall entrance",
+          "x": 52.5,
+          "z": 0,
+          "y": 0,
+          "noPlinth": true,
+          "length": 10,
+          "ry": -1.5707963267948966,
+          "hideParts": [
+            "side_arch_door_glass_0"
+          ]
+        },
+        {
+          "model": "models/christmas_tree.glb",
+          "title": "Christmas tree",
+          "x": 14,
+          "z": 0,
+          "y": 0,
+          "noPlinth": true,
+          "height": 3.5,
+          "solid": {
+            "w": 0.8,
+            "d": 0.8,
+            "h": 3.5
+          },
+          "hideParts": [
+            "bunny_",
+            "PlushBunny",
+            "PlushTeddyBear"
+          ]
+        },
+        {
+          "model": "models/cheesecake_store.glb",
+          "title": "Cheesecake store",
+          "x": 60,
+          "z": -7.9,
+          "y": 0,
+          "noPlinth": true,
+          "height": 3.5,
+          "ry": 1.5708
+        }
+      ],
+      "boxes": [
+        {
+          "x": -9.8,
+          "y": 0,
+          "z": 3.0,
+          "w": 40.4,
+          "h": 2.5,
+          "d": 1.0,
+          "color": "#e8e2d6"
+        },
+        {
+          "x": -9.8,
+          "y": 0,
+          "z": -3.0,
+          "w": 40.4,
+          "h": 2.5,
+          "d": 1.0,
+          "color": "#e8e2d6"
+        },
+        {
+          "x": -9.8,
+          "y": 0,
+          "z": 2.0,
+          "w": 40.4,
+          "h": 1.0,
+          "d": 0.06,
+          "color": "#c0392b"
+        },
+        {
+          "x": -9.8,
+          "y": 0,
+          "z": -2.0,
+          "w": 40.4,
+          "h": 1.0,
+          "d": 0.06,
+          "color": "#c0392b"
+        },
+        {
+          "x": -28,
+          "y": 0,
+          "z": 2.0,
+          "w": 0.1,
+          "h": 1.1,
+          "d": 0.1,
+          "color": "#c0392b"
+        },
+        {
+          "x": -28,
+          "y": 0,
+          "z": -2.0,
+          "w": 0.1,
+          "h": 1.1,
+          "d": 0.1,
+          "color": "#c0392b"
+        },
+        {
+          "x": -24,
+          "y": 0,
+          "z": 2.0,
+          "w": 0.1,
+          "h": 1.1,
+          "d": 0.1,
+          "color": "#c0392b"
+        },
+        {
+          "x": -24,
+          "y": 0,
+          "z": -2.0,
+          "w": 0.1,
+          "h": 1.1,
+          "d": 0.1,
+          "color": "#c0392b"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "z": 2.0,
+          "w": 0.1,
+          "h": 1.1,
+          "d": 0.1,
+          "color": "#c0392b"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "z": -2.0,
+          "w": 0.1,
+          "h": 1.1,
+          "d": 0.1,
+          "color": "#c0392b"
+        },
+        {
+          "x": -16,
+          "y": 0,
+          "z": 2.0,
+          "w": 0.1,
+          "h": 1.1,
+          "d": 0.1,
+          "color": "#c0392b"
+        },
+        {
+          "x": -16,
+          "y": 0,
+          "z": -2.0,
+          "w": 0.1,
+          "h": 1.1,
+          "d": 0.1,
+          "color": "#c0392b"
+        },
+        {
+          "x": -12,
+          "y": 0,
+          "z": 2.0,
+          "w": 0.1,
+          "h": 1.1,
+          "d": 0.1,
+          "color": "#c0392b"
+        },
+        {
+          "x": -12,
+          "y": 0,
+          "z": -2.0,
+          "w": 0.1,
+          "h": 1.1,
+          "d": 0.1,
+          "color": "#c0392b"
+        },
+        {
+          "x": -8,
+          "y": 0,
+          "z": 2.0,
+          "w": 0.1,
+          "h": 1.1,
+          "d": 0.1,
+          "color": "#c0392b"
+        },
+        {
+          "x": -8,
+          "y": 0,
+          "z": -2.0,
+          "w": 0.1,
+          "h": 1.1,
+          "d": 0.1,
+          "color": "#c0392b"
+        },
+        {
+          "x": -4,
+          "y": 0,
+          "z": 2.0,
+          "w": 0.1,
+          "h": 1.1,
+          "d": 0.1,
+          "color": "#c0392b"
+        },
+        {
+          "x": -4,
+          "y": 0,
+          "z": -2.0,
+          "w": 0.1,
+          "h": 1.1,
+          "d": 0.1,
+          "color": "#c0392b"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "z": 2.0,
+          "w": 0.1,
+          "h": 1.1,
+          "d": 0.1,
+          "color": "#c0392b"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "z": -2.0,
+          "w": 0.1,
+          "h": 1.1,
+          "d": 0.1,
+          "color": "#c0392b"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "z": 2.0,
+          "w": 0.1,
+          "h": 1.1,
+          "d": 0.1,
+          "color": "#c0392b"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "z": -2.0,
+          "w": 0.1,
+          "h": 1.1,
+          "d": 0.1,
+          "color": "#c0392b"
+        },
+        {
+          "x": 8,
+          "y": 0,
+          "z": 2.0,
+          "w": 0.1,
+          "h": 1.1,
+          "d": 0.1,
+          "color": "#c0392b"
+        },
+        {
+          "x": 8,
+          "y": 0,
+          "z": -2.0,
+          "w": 0.1,
+          "h": 1.1,
+          "d": 0.1,
+          "color": "#c0392b"
+        },
+        {
+          "x": 17.461,
+          "y": 0,
+          "z": 0.992,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 17.289,
+          "y": 0,
+          "z": 1.464,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 17.053,
+          "y": 0,
+          "z": 1.908,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 16.758,
+          "y": 0,
+          "z": 2.314,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 16.409,
+          "y": 0,
+          "z": 2.675,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 16.013,
+          "y": 0,
+          "z": 2.985,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 15.578,
+          "y": 0,
+          "z": 3.236,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 15.112,
+          "y": 0,
+          "z": 3.424,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 14.625,
+          "y": 0,
+          "z": 3.545,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 14.126,
+          "y": 0,
+          "z": 3.598,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 13.624,
+          "y": 0,
+          "z": 3.58,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 13.129,
+          "y": 0,
+          "z": 3.493,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 12.651,
+          "y": 0,
+          "z": 3.338,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 12.2,
+          "y": 0,
+          "z": 3.118,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 11.784,
+          "y": 0,
+          "z": 2.837,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 11.41,
+          "y": 0,
+          "z": 2.501,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 11.088,
+          "y": 0,
+          "z": 2.116,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 10.821,
+          "y": 0,
+          "z": 1.69,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 10.617,
+          "y": 0,
+          "z": 1.231,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 10.617,
+          "y": 0,
+          "z": -1.231,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 10.821,
+          "y": 0,
+          "z": -1.69,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 11.088,
+          "y": 0,
+          "z": -2.116,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 11.41,
+          "y": 0,
+          "z": -2.501,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 11.784,
+          "y": 0,
+          "z": -2.837,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 12.2,
+          "y": 0,
+          "z": -3.118,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 12.651,
+          "y": 0,
+          "z": -3.338,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 13.129,
+          "y": 0,
+          "z": -3.493,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 13.624,
+          "y": 0,
+          "z": -3.58,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 14.126,
+          "y": 0,
+          "z": -3.598,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 14.625,
+          "y": 0,
+          "z": -3.545,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 15.112,
+          "y": 0,
+          "z": -3.424,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 15.578,
+          "y": 0,
+          "z": -3.236,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 16.013,
+          "y": 0,
+          "z": -2.985,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 16.409,
+          "y": 0,
+          "z": -2.675,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 16.758,
+          "y": 0,
+          "z": -2.314,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 17.053,
+          "y": 0,
+          "z": -1.908,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 17.289,
+          "y": 0,
+          "z": -1.464,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": 17.461,
+          "y": 0,
+          "z": -0.992,
+          "w": 0.12,
+          "h": 1.1,
+          "d": 0.12,
+          "color": "#c0392b"
+        },
+        {
+          "x": -9.8,
+          "y": 0.01,
+          "z": 0,
+          "w": 40.4,
+          "h": 0.02,
+          "d": 3.9,
+          "color": "#dff3ff",
+          "texture": "ice"
+        },
+        {
+          "x": 14,
+          "y": 0.02,
+          "z": 0,
+          "w": 7,
+          "h": 0.03,
+          "round": true,
+          "color": "#dff3ff",
+          "texture": "ice"
+        },
+        {
+          "x": 39,
+          "y": 0.01,
+          "z": 0,
+          "w": 34,
+          "h": 0.02,
+          "d": 16,
+          "color": "#e6dccb",
+          "texture": "tile"
+        },
+        {
+          "x": 48,
+          "y": 0.01,
+          "z": -15,
+          "w": 16,
+          "h": 0.02,
+          "d": 14,
+          "color": "#c9d6df",
+          "texture": "tile"
+        },
+        {
+          "x": 48,
+          "y": 0.01,
+          "z": 15,
+          "w": 16,
+          "h": 0.02,
+          "d": 14,
+          "color": "#e3cfb4",
+          "texture": "tile"
+        },
+        {
+          "x": 37.5,
+          "y": 2.5,
+          "z": -7.9,
+          "w": 3.0,
+          "h": 2.5,
+          "d": 0.05,
+          "color": "#9fd3ff",
+          "opacity": 0.35
+        },
+        {
+          "x": 33,
+          "y": 2.5,
+          "z": 7.9,
+          "w": 5.0,
+          "h": 2.5,
+          "d": 0.05,
+          "color": "#9fd3ff",
+          "opacity": 0.35
+        },
+        {
+          "x": 10,
+          "y": 0.005,
+          "z": 0,
+          "w": 200,
+          "h": 0.02,
+          "d": 160,
+          "color": "#7fae5a"
+        },
+        {
+          "x": 70,
+          "y": 0,
+          "z": -25,
+          "w": 12,
+          "h": 22,
+          "d": 12,
+          "color": "#9aa8b8"
+        },
+        {
+          "x": 72,
+          "y": 0,
+          "z": 15,
+          "w": 10,
+          "h": 16,
+          "d": 14,
+          "color": "#b8c2cc"
+        },
+        {
+          "x": 85,
+          "y": 0,
+          "z": -5,
+          "w": 14,
+          "h": 30,
+          "d": 12,
+          "color": "#8898aa"
+        },
+        {
+          "x": 26,
+          "y": 5.95,
+          "z": 0,
+          "w": 0.3,
+          "h": 0.05,
+          "d": 12,
+          "color": "#fff7d6",
+          "glow": true
+        },
+        {
+          "x": 32,
+          "y": 5.95,
+          "z": 0,
+          "w": 0.3,
+          "h": 0.05,
+          "d": 12,
+          "color": "#fff7d6",
+          "glow": true
+        },
+        {
+          "x": 38,
+          "y": 5.95,
+          "z": 0,
+          "w": 0.3,
+          "h": 0.05,
+          "d": 12,
+          "color": "#fff7d6",
+          "glow": true
+        },
+        {
+          "x": 44,
+          "y": 5.95,
+          "z": 0,
+          "w": 0.3,
+          "h": 0.05,
+          "d": 12,
+          "color": "#fff7d6",
+          "glow": true
+        },
+        {
+          "x": 50,
+          "y": 5.95,
+          "z": 0,
+          "w": 0.3,
+          "h": 0.05,
+          "d": 12,
+          "color": "#fff7d6",
+          "glow": true
+        },
+        {
+          "x": 44,
+          "y": 5.95,
+          "z": -15,
+          "w": 0.3,
+          "h": 0.05,
+          "d": 12,
+          "color": "#fff7d6",
+          "glow": true
+        },
+        {
+          "x": 44,
+          "y": 5.95,
+          "z": 15,
+          "w": 0.3,
+          "h": 0.05,
+          "d": 12,
+          "color": "#fff7d6",
+          "glow": true
+        },
+        {
+          "x": 52,
+          "y": 5.95,
+          "z": -15,
+          "w": 0.3,
+          "h": 0.05,
+          "d": 12,
+          "color": "#fff7d6",
+          "glow": true
+        },
+        {
+          "x": 52,
+          "y": 5.95,
+          "z": 15,
+          "w": 0.3,
+          "h": 0.05,
+          "d": 12,
+          "color": "#fff7d6",
+          "glow": true
+        },
+        {
+          "x": -24,
+          "y": 5.95,
+          "z": 0,
+          "w": 0.3,
+          "h": 0.05,
+          "d": 3.5,
+          "color": "#fff7d6",
+          "glow": true
+        },
+        {
+          "x": -12,
+          "y": 5.95,
+          "z": 0,
+          "w": 0.3,
+          "h": 0.05,
+          "d": 3.5,
+          "color": "#fff7d6",
+          "glow": true
+        },
+        {
+          "x": 0,
+          "y": 5.95,
+          "z": 0,
+          "w": 0.3,
+          "h": 0.05,
+          "d": 3.5,
+          "color": "#fff7d6",
+          "glow": true
+        },
+        {
+          "x": 50,
+          "y": 5.95,
+          "z": -4,
+          "w": 0.3,
+          "h": 0.05,
+          "d": 2.5,
+          "color": "#fff1c4",
+          "glow": true
+        },
+        {
+          "x": 50,
+          "y": 5.95,
+          "z": 4,
+          "w": 0.3,
+          "h": 0.05,
+          "d": 2.5,
+          "color": "#fff1c4",
+          "glow": true
+        }
+      ],
+      "snow": [
+        {
+          "count": 400,
+          "box": [
+            -29,
+            10,
+            -1.9,
+            1.9,
+            0,
+            6
+          ]
+        }
+      ],
+      "drive": {
+        "x": [
+          -27,
+          10.9
+        ],
+        "z": [
+          -1.4,
+          1.4
+        ],
+        "ring": {
+          "cx": 14,
+          "cz": 0,
+          "min": 1.5,
+          "max": 3.5
+        }
+      },
+      "train": {
+        "model": "models/yogyakarta_station.glb",
+        "x": 68.5,
+        "z": 0,
+        "ry": -1.5708,
+        "doorsOpen": true,
+        "slide": {
+          "from": -40,
+          "to": 0,
+          "exit": 40,
+          "start": 1.5,
+          "duration": 5,
+          "leaveDuration": 3,
+          "waitForX": 56
+        },
+        "deck": {
+          "x": 66.85,
+          "z": 0,
+          "w": 3.8,
+          "d": 14.2,
+          "y": 0.88
+        }
+      },
+      "board": {
+        "x": 68.1,
+        "z": 1.65,
+        "radius": 1.0,
+        "to": "prambanan",
+        "spawn": {
+          "x": 1.65,
+          "z": 32.5,
+          "y": 0.88,
+          "yaw": 0
+        }
+      },
+      "ramps": [
+        {
+          "axis": "x",
+          "x0": 61.9,
+          "x1": 64.95,
+          "z": 0,
+          "w": 14.2,
+          "from": 0,
+          "to": 0.88,
+          "color": "#8c8478"
+        }
+      ]
+    },
+    {
+      "id": "prambanan",
+      "name": "Prambanan",
+      "height": 15,
+      "outline": [
+        [
+          -36,
+          -52
+        ],
+        [
+          36,
+          -52
+        ],
+        [
+          36,
+          36
+        ],
+        [
+          -36,
+          36
+        ]
+      ],
+      "theme": {
+        "wall": "#e2d6bd",
+        "ceiling": "#f1e9d6",
+        "floor": "#7a6e5c",
+        "light": "#ffd9a0",
+        "ambient": 0.9,
+        "roomLight": 26,
+        "spot": 18,
+        "objectSpot": 24,
+        "dust": 0,
+        "background": "#1f1c18"
+      },
+      "drive": {
+        "x": [
+          -34,
+          34
+        ],
+        "z": [
+          -50,
+          25
+        ],
+        "solid": true
+      },
+      "rocks": [
+        {
+          "x": 0,
+          "z": 28.3,
+          "w": 19.8,
+          "d": 2.9,
+          "top": 4.5
+        }
+      ],
+      "objects": [
+        {
+          "model": "models/prambanan.glb",
+          "title": "Prambanan",
+          "x": 0,
+          "z": -18,
+          "y": 0,
+          "noPlinth": true,
+          "length": 62,
+          "ry": 0,
+          "solidMesh": {
+            "minY": 0.25
+          }
+        },
+        {
+          "model": "models/mbk_booster.glb",
+          "title": "Motorcycle",
+          "x": -14,
+          "z": 20,
+          "y": 0,
+          "noPlinth": true,
+          "length": 2.4,
+          "ry": 3.14159,
+          "drive": true,
+          "id": "prambanan-bike",
+          "seats": 2,
+          "rider": true
+        }
+      ],
+      "train": {
+        "model": "models/prambanan_station.glb",
+        "x": 0,
+        "z": 30,
+        "ry": 0,
+        "doorsOpen": false,
+        "openOnArrival": true,
+        "deck": {
+          "x": 0,
+          "z": 31.65,
+          "w": 14.2,
+          "d": 3.8,
+          "y": 0.88
+        }
+      },
+      "ramps": [
+        {
+          "axis": "x",
+          "x0": -10.1,
+          "x1": -7.1,
+          "z": 31.65,
+          "w": 3.8,
+          "from": 0,
+          "to": 0.88,
+          "color": "#7a6e5c"
+        }
+      ],
+      "spawn": {
+        "x": 1.65,
+        "z": 32.5,
+        "y": 0.88,
+        "yaw": 0
+      },
+      "doors": [
+        {
+          "x": 25,
+          "z": 36,
+          "to": "mall",
+          "label": "Mall",
+          "open": true,
+          "spawn": {
+            "x": 66.85,
+            "z": 3,
+            "y": 0.88,
+            "yaw": 1.5708
+          }
+        }
+      ],
+      "frames": [
+        {
+          "x": -35.6,
+          "y": 2.2,
+          "z": -30,
+          "ry": 1.5708,
+          "w": 1.6
+        },
+        {
+          "x": -35.6,
+          "y": 2.2,
+          "z": -12,
+          "ry": 1.5708,
+          "w": 1.6
+        },
+        {
+          "x": -35.6,
+          "y": 2.2,
+          "z": 6,
+          "ry": 1.5708,
+          "w": 1.6
+        },
+        {
+          "x": 35.6,
+          "y": 2.2,
+          "z": -30,
+          "ry": -1.5708,
+          "w": 1.6
+        },
+        {
+          "x": 35.6,
+          "y": 2.2,
+          "z": -12,
+          "ry": -1.5708,
+          "w": 1.6
+        },
+        {
+          "x": 35.6,
+          "y": 2.2,
+          "z": 6,
+          "ry": -1.5708,
+          "w": 1.6
+        }
+      ],
+      "openings": [
+        {
+          "x": [
+            -4,
+            4
+          ],
+          "z": [
+            -48,
+            12
+          ]
+        }
+      ]
+    }
+  ]
+}

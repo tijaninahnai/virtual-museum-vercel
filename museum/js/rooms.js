@@ -33,6 +33,7 @@ export async function buildRoom(data, extra = []) {
   // Rock tops marked walk can be stood on, the same as a platform
   const platforms = [
     ...(data.platforms ?? []),
+    ...(data.train?.deck ? [data.train.deck] : []),
     ...(data.rocks ?? []).filter((r) => r.walk).map((r) => ({ x: r.x, z: r.z, w: r.w, d: r.d, y: r.top })),
   ];
   // Height of the floor at (x, z). y is where the visitor already is, so they stay up on a platform
@@ -60,7 +61,7 @@ export async function buildRoom(data, extra = []) {
     ...(data.props ?? []).filter((p) => p.block && typeof p.block === 'object').map((p) => ({ x: p.x, z: p.z, w: p.block.w, d: p.block.d })),
     ...(data.pools ?? []).map((p) => ({ x: p.x, z: p.z, w: p.w, d: p.d })),
     ...(data.plants ?? []).filter((p) => p.block ?? (p.type === 'cactus' || p.type === 'rock')).map((p) => ({ x: p.x, z: p.z, w: 0.9, d: 0.9 })),
-    ...(data.objects ?? []).map((o) => ({ x: o.x, z: o.z, w: o.base?.w ?? 1.4, d: o.base?.d ?? 1.4 })),
+    ...(data.objects ?? []).filter((o) => !o.drive).map((o) => ({ x: o.x, z: o.z, w: o.base?.w ?? 1.4, d: o.base?.d ?? 1.4 })),
     ...(data.conveyors ?? []).flatMap((c) => [
       { x: c.x - (c.w / 2 + 0.06), z: c.z, w: 0.12, d: c.d },
       { x: c.x + (c.w / 2 + 0.06), z: c.z, w: 0.12, d: c.d },
@@ -93,6 +94,11 @@ export async function buildRoom(data, extra = []) {
   if (t.smoke) addSmoke(typeof t.smoke === 'number' ? t.smoke : t.smoke.count, ctx, typeof t.smoke === 'number' ? {} : t.smoke);
   (data.conveyors ?? []).forEach((c) => addConveyor(c, ctx));
   (data.doors ?? []).forEach((d) => addDoor(d, ctx));
+  if (data.board) res.doors.push({          // a doorway into the train: it only works once the train has stopped
+    to: data.board.to, spawn: data.board.spawn, radius: data.board.radius ?? 1, board: true,
+    trigger: { x: data.board.x, z: data.board.z },
+  });
+  if (data.train) addTrain(data.train, ctx);
   (data.tunnels ?? []).forEach((t) => addTunnel(t, ctx));
   (data.boxes ?? []).forEach((b) => addBox(b, ctx));
   flushBoxes(res);
@@ -403,7 +409,15 @@ function addDoor(d, { res }) {
   sign.position.set(0, 3.45, 0.1);
 
   if (d.tunnel) addTunnel({ x: 0, y: 0, z: 0, ry: 0, w: 3, h: 3.2, label: d.label ?? 'Next room' }, { res: { group: g } });
-  else g.add(frame, opening, sign);
+  else if (d.open) {                       // an open doorway: two posts and the sign, nothing across the gap
+    const postMat = new THREE.MeshStandardMaterial({ color: 0x3a3028, roughness: 0.5 });
+    for (const sx of [-0.95, 0.95]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 3.1, 0.12), postMat);
+      post.position.set(sx, 1.55, 0.04);
+      g.add(post);
+    }
+    g.add(sign);
+  } else g.add(frame, opening, sign);
   res.group.add(g);
 
   res.doors.push({
@@ -412,6 +426,101 @@ function addDoor(d, { res }) {
     radius: d.radius ?? 1,
     trigger: { x: hit.px + inX * 0.9, z: hit.pz + inZ * 0.9 },
   });
+}
+
+/* The station train. It rolls in when the visitor reaches waitForX (or when the room opens), stops at the platform,
+   and its doors shut as the visitor boards. Then it rolls away and the room changes. With openOnArrival the doors
+   open as soon as it is there. The fixed station parts are merged into one mesh per material (fewer draw calls). */
+function addTrain(t, { res, pending }) {
+  res.trainArrived = !t.slide;
+  res.trainCanLeave = !!t.slide;
+  pending.push(loadModel(t.model).then((gltf) => {
+    const station = gltf.scene;
+    station.position.set(t.x ?? 0, 0, t.z ?? 0);
+    station.rotation.y = t.ry ?? 0;
+    res.group.add(station);
+    mergeStatic(station);
+    const train = station.getObjectByName('CommuterTrain');
+    const trainX = train ? train.position.x : 0;
+
+    // Each door pair (L and R with the same number) slides to the middle of the pair when it is shut.
+    const pairs = {};
+    station.traverse((o) => {
+      const m = /^train_door_([LR])_(\d+)$/.exec(o.name || '');
+      if (m) (pairs[m[2]] ??= {})[m[1]] = o;
+    });
+    const doors = [];
+    for (const pair of Object.values(pairs)) {
+      if (!pair.L || !pair.R) continue;
+      const shut = (pair.L.position.x + pair.R.position.x) / 2;
+      doors.push({ node: pair.L, x0: pair.L.position.x, shut }, { node: pair.R, x0: pair.R.position.x, shut });
+    }
+
+    const open = t.doorsOpen === false ? 0 : 1;
+    const state = { open, target: t.openOnArrival ? 1 : open, last: null, arriveAt: null,
+      departRequested: false, departAt: null, departDone: false };
+    res.train = state;
+    res.anim.push((tm) => {
+      if (t.slide && train) {
+        if (state.departRequested && state.departAt === null) state.departAt = tm;
+        if (state.departAt !== null) {                                   // leaves: accelerates and rolls away
+          const u = THREE.MathUtils.clamp((tm - state.departAt) / (t.slide.leaveDuration ?? 3), 0, 1);
+          train.position.x = trainX + t.slide.to + (t.slide.exit - t.slide.to) * u * u;
+          state.departDone = u >= 1;
+        } else {                                                         // arrives: slows down as it stops
+          if (state.arriveAt === null && (t.slide.waitForX === undefined || res.visitorX > t.slide.waitForX)) {
+            state.arriveAt = t.slide.waitForX === undefined
+              ? res.bornAt + (t.slide.start ?? 0)
+              : tm + (t.slide.start ?? 0);
+          }
+          const u = state.arriveAt === null ? 0 : THREE.MathUtils.clamp((tm - state.arriveAt) / t.slide.duration, 0, 1);
+          const e = 1 - Math.pow(1 - u, 3);
+          train.position.x = trainX + t.slide.from + (t.slide.to - t.slide.from) * e;
+          res.trainArrived = u >= 1;
+        }
+      }
+      const dt = state.last === null ? 0 : Math.min(0.1, tm - state.last);
+      state.last = tm;
+      state.open += (state.target - state.open) * (1 - Math.exp(-dt * 3.5));   // smooth, frame-rate independent
+      const s = state.open * state.open * (3 - 2 * state.open);                  // ease in and out
+      for (const d of doors) d.node.position.x = d.x0 + (d.shut - d.x0) * (1 - s);
+    });
+  }).catch((err) => {
+    res.trainArrived = true;                       // without the model the platform still works
+    console.warn(`Could not load train ${t.model}:`, err);
+  }));
+}
+
+/* True when a mesh belongs to the train (below its node), so it is not merged with the fixed parts. */
+function insideTrain(o, root) {
+  for (let n = o; n && n !== root; n = n.parent) if (n.name === 'CommuterTrain') return true;
+  return false;
+}
+
+/* Merges the fixed parts of a station (track, platform, tunnels, canopy) into one mesh per material.
+   Meshes that cannot be merged (different attributes) stay as they are. */
+function mergeStatic(root) {
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const byMaterial = new Map();
+  root.traverse((o) => {
+    if (!o.isMesh || Array.isArray(o.material) || insideTrain(o, root)) return;
+    if (!byMaterial.has(o.material)) byMaterial.set(o.material, []);
+    byMaterial.get(o.material).push(o);
+  });
+  const rel = new THREE.Matrix4();
+  for (const [mat, meshes] of byMaterial) {
+    if (meshes.length < 2) continue;
+    const geos = meshes.map((o) => {
+      rel.multiplyMatrices(inv, o.matrixWorld);
+      const g = o.geometry.clone().applyMatrix4(rel);
+      return g.index ? g.toNonIndexed() : g;
+    });
+    const merged = mergeGeometries(geos, false);
+    if (!merged) continue;
+    for (const o of meshes) o.parent.remove(o);
+    root.add(new THREE.Mesh(merged, mat));
+  }
 }
 
 /* A departure-board style plaque hung on a wall. */
@@ -687,6 +796,9 @@ function addObject(item, ctx) {
     pivot.userData.art = item;
     res.group.add(pivot);
     res.pickables.push(pivot);
+    if (item.solidMesh) {            // steep faces block; the walkways and the openings stay open
+      blockers.push(...solidCells(pivot, 1, ctx.data.openings ?? []));
+    }
     if (item.drive) res.vehicles.push({ item, pivot, x: item.x, y: item.y ?? 0, z: item.z, yaw: (item.ry ?? 0) - Math.PI, speed: 0 });   // driven by main.js
     if (!item.drive) res.anim.push((tm) => {
       pivot.position.y = baseY + Math.sin(tm * (item.bobSpeed ?? 1)) * (item.bob ?? 0);
@@ -1163,8 +1275,48 @@ function addVent(v, { res }) {
   });
 }
 
+/* The 1 m cells a model blocks, worked out from its steep faces: walls, stair risers and slopes too steep to drive.
+   Flat ground is open. Parts named causeway, plaza, medallion or puddle are walkways and never block.
+   Cells inside the room's openings are cleared, so a path can run through the model. */
+function solidCells(root, cell = 1, openings = []) {
+  root.updateMatrixWorld(true);
+  const cells = new Set();
+  const skip = /causeway|plaza|medallion|puddle/i;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  const u = new THREE.Vector3(), v = new THREE.Vector3(), nrm = new THREE.Vector3();
+  root.traverse((o) => {
+    if (!o.isMesh || (o.name && skip.test(o.name))) return;
+    const pos = o.geometry.attributes.position;
+    const index = o.geometry.index;
+    const count = index ? index.count : pos.count;
+    for (let k = 0; k + 2 < count; k += 3) {
+      const i0 = index ? index.getX(k) : k;
+      const i1 = index ? index.getX(k + 1) : k + 1;
+      const i2 = index ? index.getX(k + 2) : k + 2;
+      a.fromBufferAttribute(pos, i0).applyMatrix4(o.matrixWorld);
+      b.fromBufferAttribute(pos, i1).applyMatrix4(o.matrixWorld);
+      c.fromBufferAttribute(pos, i2).applyMatrix4(o.matrixWorld);
+      u.subVectors(b, a); v.subVectors(c, a); nrm.crossVectors(u, v);
+      const len = nrm.length();
+      if (len < 1e-9 || Math.abs(nrm.y) / len >= 0.7) continue;   // flat ground is open
+      const x0 = Math.floor(Math.min(a.x, b.x, c.x) / cell), x1 = Math.floor(Math.max(a.x, b.x, c.x) / cell);
+      const z0 = Math.floor(Math.min(a.z, b.z, c.z) / cell), z1 = Math.floor(Math.max(a.z, b.z, c.z) / cell);
+      for (let i = x0; i <= x1; i++) {
+        for (let j = z0; j <= z1; j++) {
+          if (insideTriangle((i + 0.5) * cell, (j + 0.5) * cell, a, b, c)) cells.add(`${i},${j}`);
+        }
+      }
+      for (const p of [a, b, c]) cells.add(`${Math.floor(p.x / cell)},${Math.floor(p.z / cell)}`);
+    }
+  });
+  return [...cells].map((key) => {
+    const [i, j] = key.split(',').map(Number);
+    return { x: (i + 0.5) * cell, z: (j + 0.5) * cell, w: cell, d: cell };
+  }).filter((c) => !openings.some((o) => c.x >= o.x[0] && c.x <= o.x[1] && c.z >= o.z[0] && c.z <= o.z[1]));
+}
+
 /* The 1 m squares a model really covers, worked out from its triangles. Used for solid props. */
-function meshCells(root, cell = 1) {
+function meshCells(root, cell = 1, minY = 0) {
   root.updateMatrixWorld(true);
   const cells = new Set();
   const a = new THREE.Vector3();
@@ -1176,7 +1328,7 @@ function meshCells(root, cell = 1) {
     const index = o.geometry.index;
     for (let k = 0; k < pos.count; k++) {
       a.fromBufferAttribute(pos, k).applyMatrix4(o.matrixWorld);
-      cells.add(`${Math.floor(a.x / cell)},${Math.floor(a.z / cell)}`);
+      if (a.y >= minY) cells.add(`${Math.floor(a.x / cell)},${Math.floor(a.z / cell)}`);
     }
     const n = index ? index.count : pos.count;
     for (let k = 0; k + 2 < n; k += 3) {
@@ -1186,6 +1338,7 @@ function meshCells(root, cell = 1) {
       a.fromBufferAttribute(pos, i0).applyMatrix4(o.matrixWorld);
       b.fromBufferAttribute(pos, i1).applyMatrix4(o.matrixWorld);
       c.fromBufferAttribute(pos, i2).applyMatrix4(o.matrixWorld);
+      if (Math.max(a.y, b.y, c.y) < minY) continue;   // ground-level triangles do not block
       const x0 = Math.floor(Math.min(a.x, b.x, c.x) / cell);
       const x1 = Math.floor(Math.max(a.x, b.x, c.x) / cell);
       const z0 = Math.floor(Math.min(a.z, b.z, c.z) / cell);
@@ -1489,6 +1642,7 @@ export async function preloadModels(roomList) {
   const urls = [...new Set(roomList.flatMap((r) => [
     ...(r.objects ?? []).map((o) => o.model),
     r.environment?.model,
+    r.train?.model,
   ]).filter(Boolean))];
   for (const url of urls) {
     try {

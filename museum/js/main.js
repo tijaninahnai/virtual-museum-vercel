@@ -48,7 +48,8 @@ let climbing = null;     // { rope, y } while the visitor is on a rope
 let climbLock = false;   // after reaching an end, wait until the keys are released
 let climbHeld = 0;       // +1 while the on-screen Climb button is held, -1 for Down
 let climbDrag = 0;
-let driving = null;                        // the go-kart record while the visitor drives one
+let driving = null;
+let ridingAlong = null;   // the vehicle you ride along on as a passenger                        // the go-kart record while the visitor drives one
 const KART_Y = 4.8;                        // the height of the bridge deck
 const kartHud = document.getElementById('kartHud');
 const scopeEl = document.getElementById('scope');
@@ -107,12 +108,13 @@ function flashRoomName(text, ms = 2600) {
 }
 
 /* Leaves the current room (fade out, free memory), builds the target, and fades in with the lights coming up. */
-async function enterRoom(id, spawn) {
+async function enterRoom(id, spawn, boarding = false) {
   busy = true;
   try {
     const carried = driving ? { yaw: driving.yaw, speed: driving.speed } : null;
     if (driving) multi.sendObject({ kind: 'kart', id: driving.item.id, gone: true, driver: null, x: driving.x, y: driving.y, z: driving.z, yaw: driving.yaw });   // a go-kart drives on through a tunnel
     driving = null;
+    if (boarding && current) await closeTrainDoors(current.res);   // the train doors shut and the train leaves before the screen goes black
     if (current) {
       await fadeOut();
       scene.remove(current.res.group);
@@ -155,12 +157,40 @@ async function enterRoom(id, spawn) {
   }
 }
 
-/* Walking into a doorway starts the transition. */
+/* Boarding: the train doors shut, the train rolls away, and only then does the screen go black. */
+async function closeTrainDoors(res) {
+  if (!res.train || !res.trainCanLeave) return;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  res.train.target = 0;
+  for (let i = 0; i < 40 && res.train.open > 0.02; i++) await wait(50);
+  res.train.departRequested = true;
+  for (let i = 0; i < 120 && !res.train.departDone; i++) await wait(50);
+}
+
+const boardPrompt = document.createElement('button');
+boardPrompt.textContent = 'Board the train (E)';
+Object.assign(boardPrompt.style, {
+  position: 'fixed', left: '50%', bottom: '18%', transform: 'translateX(-50%)', zIndex: '20',
+  padding: '12px 22px', borderRadius: '999px', border: '0', background: '#ffc857', color: '#111',
+  font: '600 16px system-ui, sans-serif', cursor: 'pointer', display: 'none',
+  boxShadow: '0 4px 18px rgba(0,0,0,.35)',
+});
+document.body.appendChild(boardPrompt);
+boardPrompt.addEventListener('click', () => boardTrain());
+addEventListener('keydown', (e) => {
+  if (e.key.toLowerCase() === 'e' && boardPrompt.style.display !== 'none') boardTrain();
+});
+
+/* Doors you open by walking through them. The train door is different: a prompt shows, and E or the button boards. */
 function checkDoors() {
   const { x, z } = player.state;
-  const door = current.res.doors.find(
-    (d) => Math.hypot(x - d.trigger.x, z - d.trigger.z) < d.radius
-  );
+  const near = (d, r) => Math.hypot(x - d.trigger.x, z - d.trigger.z) < r;
+  const free = !viewer.isOpen() && !(startScreen && startScreen.isOpen());
+  const board = current.res.doors.find((d) => d.board);
+  const canBoard = !!board && free && !driving && current.res.trainArrived && near(board, 2.2);
+  boardPrompt.style.display = canBoard ? 'block' : 'none';
+
+  const door = current.res.doors.find((d) => !d.board && near(d, d.radius));
   if (!door) {
     armed = true;
     return;
@@ -169,6 +199,15 @@ function checkDoors() {
     armed = false;
     enterRoom(door.to, door.spawn);
   }
+}
+
+/* Gets on the train: the doors shut, the train leaves, and the room changes. */
+function boardTrain() {
+  if (busy || !current || driving) return;
+  const board = current.res.doors.find((d) => d.board);
+  if (!board || !current.res.trainArrived) return;
+  boardPrompt.style.display = 'none';
+  enterRoom(board.to, board.spawn, true);
 }
 
 /* A moving walkway carries the visitor while they stand on it. */
@@ -205,7 +244,8 @@ function tick() {
     const rampRaw = THREE.MathUtils.clamp((t - res.bornAt) / 1.6, 0, 1);
     const ramp = 1 - Math.pow(1 - rampRaw, 3);        // ease-out
 
-    const free = !busy && !viewer.isOpen() && !driving && !scopeOn && !(startScreen && startScreen.isOpen());
+    const free = !busy && !viewer.isOpen() && !driving && !ridingAlong && !scopeOn && !(startScreen && startScreen.isOpen());
+    if (ridingAlong) followRide();
     if (driving) drive(dt);
     if (driving) checkDoors();   // a go-kart can go through a tunnel
     syncWorld(dt);
@@ -223,6 +263,7 @@ function tick() {
     headlamp.position.copy(camera.position);
     camera.getWorldDirection(lookDir);
     headlampTarget.position.copy(camera.position).addScaledVector(lookDir, 5);
+    res.visitorX = player.state.x;
     res.anim.forEach((fn) => fn(t, ramp));
     if (!busy) checkDoors();
   }
@@ -359,18 +400,54 @@ viewBtn.addEventListener('click', () => {
 
 /* Go-karts on the bridge: tap one to get in, drive with the arrow keys or the pad, then press E or Get out. */
 document.getElementById('exitKart').addEventListener('click', () => exitKart());
-addEventListener('keydown', (e) => { if (driving && e.key.toLowerCase() === 'e') exitKart(); });
+addEventListener('keydown', (e) => { if ((driving || ridingAlong) && e.key.toLowerCase() === 'e') exitKart(); });
 
 function tryEnterKart(item) {
   const rec = current?.res.vehicles.find((v) => v.item === item);
-  if (!rec || driving) return;
-  if (rec.remote?.gone || (rec.occupiedBy && rec.occupiedBy !== multi.identity())) { flashRoomName('Someone is driving this one', 1500); return; }
+  if (!rec || driving || ridingAlong) return;
+  if (rec.remote?.gone) { flashRoomName('This one is gone', 1500); return; }
   const s = player.state;
   if (Math.hypot(s.x - rec.x, s.z - rec.z) > 3.5) { flashRoomName('Walk closer to get in', 1500); return; }
+  if (rec.occupiedBy && rec.occupiedBy !== multi.identity()) { rideAlong(rec); return; }   // someone drives: sit behind if there is a seat
   driving = rec;
   multi.sendObject(kartState(rec, multi.identity()));
-  avatar.setShown(false);
+  avatar.setShown(!!item.rider);   // a motorcycle rider is seen on the bike, a kart driver is not
   kartHud.hidden = false;
+}
+
+/* Sits on the back of a vehicle someone else drives. Your position follows the vehicle until you get off. */
+function rideAlong(rec) {
+  if ((rec.item.seats ?? 1) < 2) { flashRoomName('Someone is driving this one', 1500); return; }
+  if (rec.passenger && rec.passenger !== multi.identity()) { flashRoomName('Both seats are taken', 1500); return; }
+  ridingAlong = rec;
+  multi.sendObject({ ...kartState(rec, rec.occupiedBy), passenger: multi.identity() });
+  avatar.setShown(true);
+  kartHud.hidden = false;
+  flashRoomName('Riding along. E to get off', 2000);
+}
+
+/* While you ride along, you sit just behind the driver. If the driver gets off, you get off too. */
+function followRide() {
+  const v = ridingAlong;
+  if (!v.occupiedBy) { rideOff(); return; }
+  const behind = 0.5;   // the driver faces along -sin(yaw), -cos(yaw), so behind is the opposite way
+  Object.assign(player.state, {
+    x: v.x + Math.sin(v.yaw) * behind,
+    z: v.z + Math.cos(v.yaw) * behind,
+    y: v.y + 0.55,
+    yaw: v.yaw,
+  });
+}
+
+/* Gets off the back of the vehicle, next to it. */
+function rideOff() {
+  const v = ridingAlong;
+  if (!v) return;
+  ridingAlong = null;
+  if (v.passenger === multi.identity()) multi.sendObject({ ...kartState(v, v.occupiedBy), passenger: null });
+  player.place(v.x + Math.cos(v.yaw) * 1.1, v.z - Math.sin(v.yaw) * 1.1, v.yaw, current.res.groundY(v.x, v.z, v.y));
+  kartHud.hidden = true;
+  avatar.setShown(thirdPerson);
 }
 
 function drive(dt) {
@@ -388,21 +465,24 @@ function drive(dt) {
   const inRect = v.x >= area.x[0] && v.x <= area.x[1] && v.z >= area.z[0] && v.z <= area.z[1];
   const r = area.ring ? Math.hypot(v.x - area.ring.cx, v.z - area.ring.cz) : -1;
   const inRing = area.ring && r >= area.ring.min && r <= area.ring.max;
-  if (!inRect && !inRing) { v.x = px; v.z = pz; v.speed = 0; }   // the kart stops at the edge of the track
+  if (!inRect && !inRing || (area.solid && !res.footprint.walkable(v.x, v.z, 0.6, v.y))) { v.x = px; v.z = pz; v.speed = 0; }   // the kart stops at the edge of the track, or at a solid object
   v.y = res.groundY(v.x, v.z, v.y);                                   // the kart follows the ground, up ramps too
   v.pivot.position.set(v.x, v.y, v.z);
   v.pivot.rotation.y = v.yaw + Math.PI;
-  Object.assign(player.state, { x: v.x, z: v.z, yaw: v.yaw, y: v.y });
+  const seat = v.item.rider ? 0.55 : 0;   // a rider sits higher on the bike
+  Object.assign(player.state, { x: v.x, z: v.z, yaw: v.yaw, y: v.y + seat });
 }
 
 function exitKart() {
+  if (ridingAlong) { rideOff(); return; }
   const v = driving;
   if (!v) return;
-  const rx = Math.cos(v.yaw);      // the right-hand side of the kart
+  const rx = Math.cos(v.yaw);      // the right-hand side of the vehicle
   const rz = -Math.sin(v.yaw);
   const side = Math.abs(v.z + rz * 1.1) <= 1.2 ? 1 : -1;
   const ex = v.x + side * rx * 1.1;
   const ez = v.z + side * rz * 1.1;
+  v.passenger = null;
   multi.sendObject(kartState(v, null));
   player.place(ex, ez, v.yaw, current.res.groundY(ex, ez, v.y));
   driving = null;
@@ -460,7 +540,7 @@ startScreen = setupStart(avatar, () => !!current && !busy);
 function kartState(v, driver) {
   return {
     kind: 'kart', id: v.item.id, model: v.item.model, title: v.item.title, length: v.item.length,
-    x: v.x, y: v.y, z: v.z, yaw: v.yaw, driver,
+    x: v.x, y: v.y, z: v.z, yaw: v.yaw, driver, passenger: v.passenger ?? null,
   };
 }
 
@@ -470,7 +550,11 @@ function handleObject(o) {
   const res = current.res;
   if (o.kind === 'kart') {
     const v = res.vehicles.find((r) => r.item.id === o.id);
-    if (v) { v.remote = o; return; }
+    if (v) {
+      v.remote = o;
+      if (v === driving && o.driver === multi.identity()) v.passenger = o.passenger ?? null;
+      return;
+    }
     if (!o.gone && o.model && !createdKarts.has(o.id)) {     // a kart that came in from another room
       createdKarts.add(o.id);
       res.late({
@@ -494,6 +578,7 @@ function syncWorld(dt) {
     const o = v.remote;
     if (!o || v === driving) continue;
     v.occupiedBy = o.driver ?? null;
+    v.passenger = o.passenger ?? null;
     v.pivot.visible = !o.gone;
     if (o.gone) continue;
     v.x += (o.x - v.x) * k;
