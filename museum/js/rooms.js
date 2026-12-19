@@ -753,6 +753,11 @@ function addObject(item, ctx) {
 
   const modelLoad = loadModel(item.model).then((gltf) => {
     const model = gltf.scene;
+    if (item.noLights) {            // the model's own lights would light the room a second time
+      const lights = [];
+      model.traverse((o) => { if (o.isLight) lights.push(o); });
+      lights.forEach((l) => l.parent?.remove(l));
+    }
     if (item.recolour) {                       // repaint one part of a model, found by its material name
       model.traverse((o) => {
         if (!o.isMesh) return;
