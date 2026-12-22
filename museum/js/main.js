@@ -7,6 +7,7 @@ import { createPlayer } from './player.js';
 import { fadeIn, fadeOut } from './transition.js';
 import * as viewer from './viewer.js';
 import { createAvatar, bindPanel } from './avatar.js';
+import { installAttributes } from './attributes.js';
 
 /* Renderer and scene. Brightness is tuned in rooms.json under "lighting". */
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -85,6 +86,7 @@ function pick(x, y) {
 }
 
 const avatar = createAvatar(scene, document.getElementById('status'));
+const attributes = installAttributes(avatar, { roomId: () => current?.data?.id });   // hats, glasses, the phone, the selfie, the Ijen gear
 
 const player = createPlayer({
   canvas,
@@ -95,6 +97,7 @@ const player = createPlayer({
     if (!art) return;
     if (art.drive) { tryEnterKart(art); return; }
     if (art.scope) { enterScope(art); return; }
+    if (art.customize) { attributes.open(); return; }   // the photobooth opens the customize screen
     if (art.pickup) { grab(art); multi.sendObject({ kind: 'pickup', id: art.pickup.id, picked: true }); }
     else viewer.show(art);
   },
@@ -267,6 +270,7 @@ function tick() {
     res.anim.forEach((fn) => fn(t, ramp));
     if (!busy) checkDoors();
   }
+  attributes.applyCamera(camera);   // the phone camera, when it is on
   renderer.render(scene, camera);
 }
 

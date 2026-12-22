@@ -2344,7 +2344,8 @@
           "y": 0,
           "noPlinth": true,
           "length": 2.5,
-          "ry": 0
+          "ry": 0,
+          "customize": true
         },
         {
           "model": "models/papa_rons.glb",
