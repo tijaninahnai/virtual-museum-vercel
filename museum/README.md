@@ -26,6 +26,12 @@ If port 8000 is already in use, stop the existing server with Ctrl+C before star
 - `data/avatars.json`: avatar scales, recolourable meshes and accessory fits.
 - `js/` and `css/`: the code. You shouldn't need to edit these to add content.
 
+## Selfie camera
+
+Open **Items** and choose **Open selfie camera** to pose with the phone, switch between
+visitor and phone perspectives, and take screenshots of the museum scene. Photos stay
+in the on-screen gallery for the current visit; select a thumbnail to download it.
+
 ## Add artwork
 
 Put images or videos in `museum/art/<room-id>/`, then run these commands from the repository root:
@@ -99,3 +105,4 @@ A room can be drawn as an `outline`: a list of `[x, z]` points going round the r
 - `murals` with `chain: [first, last]` bends a picture along those outline points. `center` is the point the wall curves around, so the picture sits just inside the wall.
 - Art with no `src` is a blank frame, ready for an image later.
 - `theme.smoke` is the number of smoke puffs rising through the room.
+- Open-air outline rooms can set `noFloor: true`; `roadway` draws a surface from width and height-matched segments, useful when the walkable ground rises or falls.

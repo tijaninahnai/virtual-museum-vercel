@@ -443,6 +443,91 @@ figcaption {
   pointer-events: none;
 }
 
+.selfie-camera {
+  position: fixed;
+  inset: 0;
+  z-index: 28;
+  pointer-events: none;
+}
+
+.selfie-controls {
+  position: absolute;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  transform: translateX(-50%);
+  width: calc(100vw - 24px);
+}
+
+.selfie-controls button {
+  min-height: 48px;
+  padding: .65em 1em;
+  border: 1px solid rgba(236, 230, 216, .55);
+  border-radius: 999px;
+  background: rgba(29, 35, 32, .94);
+  color: var(--paper);
+  font: 600 14px system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.selfie-controls button:nth-child(2) {
+  background: var(--brass);
+  color: var(--ink);
+}
+
+.selfie-controls button:disabled {
+  opacity: .6;
+}
+
+.selfie-status {
+  position: absolute;
+  bottom: max(72px, calc(env(safe-area-inset-bottom) + 66px));
+  left: 50%;
+  margin: 0;
+  padding: 6px 10px;
+  transform: translateX(-50%);
+  border-radius: 8px;
+  background: rgba(12, 14, 13, .82);
+  color: var(--paper);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.photo-gallery {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+  width: min(42vw, 360px);
+  overflow-x: auto;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(12, 14, 13, .72);
+  pointer-events: auto;
+}
+
+.photo-download {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border: 2px solid var(--brass);
+  border-radius: 8px;
+}
+
+.photo-download img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .bottom-actions button {
   min-height: 44px;
   border: 1px solid rgba(236, 230, 216, .35);

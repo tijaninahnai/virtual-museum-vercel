@@ -105,7 +105,7 @@ async function applyVisual(root, set, gender) {
   });
 }
 
-export function installAttributes(avatar, { roomId = () => undefined } = {}) {
+export function installAttributes(avatar, { roomId = () => undefined, capturePhoto } = {}) {
   const worn = new Set();
   let phoneView = false;
   let phoneHeight = 0;
@@ -114,6 +114,8 @@ export function installAttributes(avatar, { roomId = () => undefined } = {}) {
   let lastModel = null;
   let lastRoom;
   let busy = false;
+  let selfieCameraOpen = false;
+  let shownBeforeSelfie = true;
   const allowed = (id) => !ROOM_ONLY[id] || roomId() === ROOM_ONLY[id];
   const gender = () => avatar.look.gender ?? 'male';
 
@@ -157,6 +159,7 @@ export function installAttributes(avatar, { roomId = () => undefined } = {}) {
     const room = roomId();
     if (room !== lastRoom) {
       lastRoom = room;
+      if (selfieCameraOpen) closeSelfieCamera();
       for (const id of [...worn]) if (!allowed(id)) worn.delete(id);
       apply();
     }
@@ -215,6 +218,30 @@ export function installAttributes(avatar, { roomId = () => undefined } = {}) {
   status.id = 'attr-status';
   panel.append(status);
   document.body.append(panel);
+  const cameraPanel = document.createElement('section');
+  cameraPanel.className = 'selfie-camera';
+  cameraPanel.hidden = true;
+  cameraPanel.setAttribute('aria-label', 'Selfie camera');
+  const cameraControls = document.createElement('div');
+  cameraControls.className = 'selfie-controls';
+  const perspectiveButton = document.createElement('button');
+  perspectiveButton.type = 'button';
+  perspectiveButton.textContent = 'Use phone perspective';
+  const captureButton = document.createElement('button');
+  captureButton.type = 'button';
+  captureButton.textContent = 'Take photo';
+  const closeCameraButton = document.createElement('button');
+  closeCameraButton.type = 'button';
+  closeCameraButton.textContent = 'Close camera';
+  cameraControls.append(perspectiveButton, captureButton, closeCameraButton);
+  const cameraStatus = document.createElement('p');
+  cameraStatus.className = 'selfie-status';
+  cameraStatus.setAttribute('role', 'status');
+  const photoGallery = document.createElement('div');
+  photoGallery.className = 'photo-gallery';
+  photoGallery.setAttribute('aria-label', 'Saved photos');
+  cameraPanel.append(cameraControls, cameraStatus, photoGallery);
+  document.body.append(cameraPanel);
   const closePanel = document.createElement('button');
   closePanel.type = 'button';
   closePanel.textContent = 'Close';
@@ -247,9 +274,9 @@ export function installAttributes(avatar, { roomId = () => undefined } = {}) {
   const row = document.createElement('div');
   row.className = 'row';
   extra.selfie = document.createElement('button');
-  extra.selfie.textContent = 'Selfie';
+  extra.selfie.textContent = 'Open selfie camera';
   extra.selfie.setAttribute('aria-pressed', 'false');
-  extra.selfie.onclick = () => toggle('phone');
+  extra.selfie.onclick = () => openSelfieCamera();
   extra.phoneCam = document.createElement('button');
   extra.phoneCam.textContent = 'Phone camera';
   extra.phoneCam.setAttribute('aria-pressed', 'false');
@@ -280,7 +307,9 @@ export function installAttributes(avatar, { roomId = () => undefined } = {}) {
     document.body.classList.toggle('panel-open', !panel.hidden);
   };
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !panel.hidden) {
+    if (e.key === 'Escape' && selfieCameraOpen) {
+      closeSelfieCamera();
+    } else if (e.key === 'Escape' && !panel.hidden) {
       panel.hidden = true;
       openBtn.setAttribute('aria-expanded', 'false');
       document.body.classList.remove('panel-open');
@@ -293,7 +322,7 @@ export function installAttributes(avatar, { roomId = () => undefined } = {}) {
       b.disabled = !allowed(id);
       b.title = allowed(id) ? '' : 'Only in Kawah Ijen';
     }
-    extra.selfie.setAttribute('aria-pressed', String(worn.has('phone')));
+    extra.selfie.setAttribute('aria-pressed', String(selfieCameraOpen));
     extra.phoneCam.hidden = !worn.has('phone');
     extra.height.hidden = !worn.has('phone');
     extra.phoneCam.setAttribute('aria-pressed', String(phoneView));
@@ -301,8 +330,74 @@ export function installAttributes(avatar, { roomId = () => undefined } = {}) {
   }
   refreshUi();
 
+  async function openSelfieCamera() {
+    if (selfieCameraOpen) return;
+    if (!worn.has('phone')) await toggle('phone');
+    if (!worn.has('phone')) return;
+    shownBeforeSelfie = avatar.model?.visible ?? true;
+    phoneView = false;
+    shownBeforePhoneView = true;
+    selfieCameraOpen = true;
+    panel.hidden = true;
+    openBtn.setAttribute('aria-expanded', 'false');
+    cameraPanel.hidden = false;
+    document.body.classList.add('panel-open');
+    avatar.setShown(true);
+    refreshUi();
+  }
+
+  function closeSelfieCamera() {
+    if (!selfieCameraOpen) return;
+    selfieCameraOpen = false;
+    phoneView = false;
+    shownBeforePhoneView = shownBeforeSelfie;
+    cameraPanel.hidden = true;
+    document.body.classList.remove('panel-open');
+    avatar.setShown(shownBeforeSelfie);
+    refreshUi();
+  }
+
+  perspectiveButton.onclick = () => {
+    if (!phoneView) shownBeforePhoneView = avatar.model?.visible ?? true;
+    phoneView = !phoneView;
+    perspectiveButton.textContent = phoneView ? 'Use visitor perspective' : 'Use phone perspective';
+  };
+  captureButton.onclick = async () => {
+    captureButton.disabled = true;
+    cameraStatus.textContent = 'Saving photo...';
+    try {
+      if (!capturePhoto) throw new Error('Photo capture is unavailable.');
+      const blob = await capturePhoto();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const image = document.createElement('img');
+      const timestamp = new Date().toLocaleTimeString();
+      link.href = url;
+      link.download = `museum-selfie-${Date.now()}.jpg`;
+      link.className = 'photo-download';
+      link.setAttribute('aria-label', `Download selfie captured at ${timestamp}`);
+      image.src = url;
+      image.alt = `Selfie captured at ${timestamp}`;
+      link.append(image);
+      photoGallery.prepend(link);
+      while (photoGallery.children.length > 12) {
+        const oldest = photoGallery.lastElementChild;
+        URL.revokeObjectURL(oldest.href);
+        oldest.remove();
+      }
+      cameraStatus.textContent = 'Photo saved. Select its thumbnail to download.';
+    } catch (err) {
+      console.error('Could not save selfie:', err);
+      cameraStatus.textContent = 'Could not save the photo.';
+    } finally {
+      captureButton.disabled = false;
+    }
+  };
+  closeCameraButton.onclick = closeSelfieCamera;
+
   /* Opens the customize screen: the attributes list, and the creator with the gender and colours. */
   function open() {
+    if (selfieCameraOpen) closeSelfieCamera();
     panel.hidden = false;
     openBtn.setAttribute('aria-expanded', 'true');
     document.body.classList.add('panel-open');

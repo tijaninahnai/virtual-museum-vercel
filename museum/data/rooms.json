@@ -1459,6 +1459,7 @@
       ],
       "height": 9,
       "open": true,
+      "noFloor": true,
       "wallHeight": 2.2,
       "spawn": {
         "x": -26,
@@ -1483,16 +1484,7 @@
           "far": 115
         }
       },
-      "platforms": [
-        {
-          "x": 0,
-          "z": 0,
-          "w": 240,
-          "d": 240,
-          "y": -0.05,
-          "color": "#2d6a7a"
-        }
-      ],
+      "platforms": [],
       "ramps": [
         {
           "axis": "x",
@@ -1575,6 +1567,20 @@
           "collisionOnly": true
         }
       ],
+      "roadway": {
+        "width": 3,
+        "color": "#343638",
+        "segments": [
+          {"x0": -28, "x1": -21, "from": 0.524, "to": 0.83},
+          {"x0": -21, "x1": -14, "from": 0.83, "to": 1.048},
+          {"x0": -14, "x1": -7, "from": 1.048, "to": 1.179},
+          {"x0": -7, "x1": 0, "from": 1.179, "to": 1.223},
+          {"x0": 0, "x1": 7, "from": 1.223, "to": 1.179},
+          {"x0": 7, "x1": 14, "from": 1.179, "to": 1.048},
+          {"x0": 14, "x1": 21, "from": 1.048, "to": 0.83},
+          {"x0": 21, "x1": 28, "from": 0.83, "to": 0.524}
+        ]
+      },
       "rocks": [],
       "objects": [
         {
@@ -1585,6 +1591,10 @@
           "modelOffsetY": 1.819,
           "y": -5.57,
           "clipBelowY": 0,
+          "hideParts": [
+            "bridge_asphalt_roadway",
+            "riau_strait_water"
+          ],
           "noPlinth": true,
           "length": 95.23
         },

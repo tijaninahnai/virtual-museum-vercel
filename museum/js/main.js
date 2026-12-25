@@ -10,7 +10,11 @@ import { createAvatar, bindPanel } from './avatar.js';
 import { installAttributes } from './attributes.js';
 
 /* Renderer and scene. Brightness is tuned in rooms.json under "lighting". */
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  powerPreference: 'low-power',
+  preserveDrawingBuffer: true,
+});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.localClippingEnabled = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -88,7 +92,15 @@ function pick(x, y) {
 }
 
 const avatar = createAvatar(scene, document.getElementById('status'));
-const attributes = installAttributes(avatar, { roomId: () => current?.data?.id });   // hats, glasses, the phone, the selfie, the Ijen gear
+const attributes = installAttributes(avatar, {
+  roomId: () => current?.data?.id,
+  capturePhoto: () => new Promise((resolve, reject) => {
+    renderer.domElement.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error('Could not capture the camera image.'));
+    }, 'image/jpeg', 0.9);
+  }),
+});
 
 const player = createPlayer({
   canvas,

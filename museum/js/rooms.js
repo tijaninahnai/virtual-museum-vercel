@@ -729,10 +729,7 @@ function addArt(item, ctx) {
     spot.target = g;
     res.realLights++;
     const base = t.spot ?? 55;
-    const phase = Math.random() * Math.PI * 2;
-    res.anim.push((tm, ramp) => {
-      spot.intensity = base * ramp * (1 + 0.04 * Math.sin(tm * 0.9 + phase));
-    });
+    res.anim.push((_, ramp) => { spot.intensity = base * ramp; });
     res.group.add(spot);
   }
   res.group.add(g);
@@ -743,7 +740,7 @@ function addArt(item, ctx) {
 function addObject(item, ctx) {
   const { res, t, h, light, pending, blockers } = ctx;
   if (item.pickup && grabbed.has(item.pickup.id)) return;   // already taken by the visitor
-  const floorY = item.y ?? 0;
+  const floorY = item.drive ? res.groundY(item.x, item.z, item.y ?? 0) : (item.y ?? 0);
   const topY = floorY + (item.base ? item.base.h : item.noPlinth ? 0 : 1);
   const baseY = topY + (item.hover ?? 0);
 
@@ -848,6 +845,7 @@ function addObject(item, ctx) {
           return copy;
         });
         o.material = Array.isArray(o.material) ? clipped : clipped[0];
+        o.userData.cachedMaterial = false;
       });
     }
 
@@ -861,7 +859,7 @@ function addObject(item, ctx) {
     if (item.solidMesh) {            // steep faces block; the walkways and the openings stay open
       blockers.push(...solidCells(pivot, 1, ctx.data.openings ?? []));
     }
-    if (item.drive) res.vehicles.push({ item, pivot, x: item.x, y: item.y ?? 0, z: item.z, yaw: (item.ry ?? 0) - Math.PI, speed: 0 });   // driven by main.js
+    if (item.drive) res.vehicles.push({ item, pivot, x: item.x, y: floorY, z: item.z, yaw: (item.ry ?? 0) - Math.PI, speed: 0 });   // driven by main.js
     if (!item.drive) res.anim.push((tm) => {
       pivot.position.y = baseY + (reducedMotion ? 0 : Math.sin(tm * (item.bobSpeed ?? 1)) * (item.bob ?? 0));
       pivot.rotation.y = (item.ry ?? 0) + (reducedMotion ? 0 : tm * (item.spin ?? 0));
@@ -996,7 +994,7 @@ function addOutlineShell(ctx) {
   ceil.rotation.x = Math.PI / 2;
   ceil.position.y = h - 0.005;
 
-  res.group.add(floor);
+  if (!data.noFloor) res.group.add(floor);
   if (!data.open) res.group.add(ceil);      // open-air rooms have no ceiling
 }
 
@@ -1269,6 +1267,38 @@ function addPlatforms({ res, data }) {
     ramp.position.set(r.x, (r.from + r.to) / 2, (r.z0 + r.z1) / 2);
     res.group.add(ramp);
   }
+  if (data.roadway) addRoadway(data.roadway, res);
+}
+
+function addRoadway(roadway, res) {
+  const positions = [];
+  const indices = [];
+  for (const segment of roadway.segments) {
+    const halfWidth = roadway.width / 2;
+    const start = positions.length / 3;
+    const z0 = segment.z ?? roadway.z ?? 0;
+    for (const [x, y, z] of [
+      [segment.x0, segment.from, z0 - halfWidth],
+      [segment.x0, segment.from, z0 + halfWidth],
+      [segment.x1, segment.to, z0 - halfWidth],
+      [segment.x1, segment.to, z0 + halfWidth],
+    ]) positions.push(x, y + 0.01, z);
+    indices.push(start, start + 1, start + 2, start + 1, start + 3, start + 2);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const road = new THREE.Mesh(
+    geometry,
+    new THREE.MeshStandardMaterial({
+      color: roadway.color ?? '#343638',
+      roughness: 0.92,
+      side: THREE.DoubleSide,
+    })
+  );
+  road.userData.roadwaySurface = true;
+  res.group.add(road);
 }
 
 /* A 3D model used as scenery: no plinth, no spotlight. Optional `block` makes it solid. */
