@@ -7,37 +7,37 @@
   "rooms": [
     {
       "id": "terminal",
-      "name": "Terminal",
-      "height": 6,
+      "name": "East Java Airport",
+      "height": 14,
       "shape": [
         {
           "x": 0,
           "z": 0,
-          "w": 12,
-          "d": 40
+          "w": 42,
+          "d": 52
         }
       ],
       "theme": {
-        "wall": "#eef2f3",
+        "wall": "#d8e0e4",
         "ceiling": "#f4f6f7",
         "floor": "#c3ccd1",
         "tiles": true,
         "light": "#f2f8ff",
-        "ambient": 0.9,
-        "roomLight": 45,
-        "spot": 50,
-        "objectSpot": 70,
-        "dust": 60
+        "ambient": 0.85,
+        "roomLight": 24,
+        "spot": 0,
+        "objectSpot": 0,
+        "dust": 0
       },
       "spawn": {
         "x": 0,
-        "z": -18.8,
+        "z": -18,
         "yaw": 3.1416
       },
       "doors": [
         {
-          "x": -4,
-          "z": -20,
+          "x": -10,
+          "z": -26,
           "to": "north-gallery",
           "label": "North Gallery",
           "spawn": {
@@ -47,8 +47,8 @@
           }
         },
         {
-          "x": 6,
-          "z": 0.5,
+          "x": 21,
+          "z": -14,
           "to": "bromo",
           "label": "Bromo",
           "spawn": {
@@ -58,8 +58,8 @@
           }
         },
         {
-          "x": 6,
-          "z": 3.5,
+          "x": 21,
+          "z": -6,
           "to": "ijen",
           "label": "Kawah Ijen",
           "spawn": {
@@ -69,8 +69,8 @@
           }
         },
         {
-          "x": 6,
-          "z": -7,
+          "x": 21,
+          "z": 2,
           "to": "tumpak",
           "label": "Tumpak Sewu",
           "spawn": {
@@ -83,8 +83,8 @@
       "glazing": [
         {
           "side": "west",
-          "from": -19,
-          "to": 19,
+          "from": -24,
+          "to": 24,
           "panel": 3,
           "post": 0
         }
@@ -93,133 +93,64 @@
         "src": "art/sunset-view.jpg",
         "repeatEvery": 8
       },
-      "conveyors": [
-        {
-          "x": 0,
-          "z": -8,
-          "w": 4,
-          "d": 20,
-          "speed": 0.7
-        }
-      ],
-      "art": [
-        {
-          "type": "image",
-          "src": "art/airport_1_airport-1.jpg",
-          "title": "Painting One",
-          "x": 5.6,
-          "y": 1.8,
-          "z": -16,
-          "ry": -1.5708,
-          "w": 3
-        },
-        {
-          "type": "image",
-          "src": "art/airport_2_airport-4.jpg",
-          "title": "Painting Two",
-          "x": 5.6,
-          "y": 1.8,
-          "z": -10,
-          "ry": -1.5708,
-          "w": 3
-        }
-      ],
       "signs": [
         {
-          "text": "GATE 15",
+          "text": "EAST JAVA AIRPORT",
           "x": 0,
-          "y": 3.6,
-          "z": -14,
-          "ry": 3.1416,
-          "w": 1.6,
-          "h": 0.5,
-          "hang": true
-        },
-        {
-          "text": "GATE 03",
-          "x": 0,
-          "y": 3.6,
-          "z": -10,
-          "ry": 3.1416,
-          "w": 1.6,
-          "h": 0.5,
-          "hang": true
-        },
-        {
-          "text": "GATE 20",
-          "x": 0,
-          "y": 3.6,
-          "z": -6,
-          "ry": 3.1416,
-          "w": 1.6,
-          "h": 0.5,
-          "hang": true
-        },
-        {
-          "text": "GATE 23",
-          "x": 0,
-          "y": 3.6,
-          "z": -2,
-          "ry": 3.1416,
-          "w": 1.6,
-          "h": 0.5,
-          "hang": true
+          "y": 11.4,
+          "z": -25.6,
+          "ry": 0,
+          "w": 4.5,
+          "h": 0.7,
+          "hang": false
         }
       ],
       "objects": [
         {
-          "model": "models/plane.glb",
-          "title": "Aircraft",
+          "model": "models/east-java-airport-terminal.glb",
+          "title": "East Java Airport Terminal",
           "x": 0,
-          "y": 3.3,
-          "z": -8,
-          "length": 8,
+          "z": 0,
+          "height": 12.2,
           "noPlinth": true,
           "noBlocker": true,
-          "suspension": {
-            "topY": 5.94,
-            "attachY": 2.1,
-            "points": [
-              [-2.2, 0],
-              [2.2, 0]
-            ]
-          },
-          "ry": 3.1416
+          "noLights": true,
+          "hideParts": ["WindowsAndTarmac"]
         }
       ],
       "frames": [
         {
-          "x": 5.6,
+          "x": 20,
           "y": 1.8,
-          "z": -4,
+          "z": -18,
           "ry": -1.5708,
           "w": 3
         },
         {
-          "x": 5.6,
+          "x": 20,
           "y": 1.8,
-          "z": 9,
+          "z": -10,
           "ry": -1.5708,
           "w": 3
         },
         {
-          "x": 5.6,
+          "x": 20,
           "y": 1.8,
-          "z": 16,
+          "z": -2,
           "ry": -1.5708,
           "w": 3
         },
         {
-          "x": 5.6,
+          "x": 20,
           "y": 1.8,
-          "z": 12.5,
+          "z": 6,
           "ry": -1.5708,
           "w": 3
         },
         {
-          "x": 5.6,
+          "x": 20,
           "y": 1.8,
-          "z": -13,
+          "z": 14,
           "ry": -1.5708,
           "w": 2.2
         }
