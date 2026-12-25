@@ -13,7 +13,8 @@ const clamp = THREE.MathUtils.clamp;
 export function createPlayer({ canvas, camera, pick, onTap }) {
   const state = { x: 0, z: 6, y: 0, yaw: 0, pitch: 0, stride: 0, moving: 0, breath: 0, scale: 1, lookScale: 1 };
   const input = { f: 0, b: 0, l: 0, r: 0 };
-  const drag = { on: false, x: 0, y: 0, sx: 0, sy: 0 };
+  const movement = { forward: 0, strafe: 0 };
+  const drag = { on: false, pointerId: null, x: 0, y: 0, sx: 0, sy: 0 };
   let enabled = true;
   let verticalDrag = () => false;
 
@@ -39,14 +40,17 @@ export function createPlayer({ canvas, camera, pick, onTap }) {
   });
 
   canvas.addEventListener('pointerdown', (e) => {
+    if (!enabled || drag.on) return;
+    e.preventDefault();
     drag.on = true;
+    drag.pointerId = e.pointerId;
     drag.x = drag.sx = e.clientX;
     drag.y = drag.sy = e.clientY;
     canvas.setPointerCapture(e.pointerId);
   });
 
   canvas.addEventListener('pointermove', (e) => {
-    if (drag.on) {
+    if (drag.on && e.pointerId === drag.pointerId) {
       const dx = e.clientX - drag.x;
       const dy = e.clientY - drag.y;
       // A mostly vertical drag next to a rope climbs it instead of tilting the view
@@ -63,12 +67,18 @@ export function createPlayer({ canvas, camera, pick, onTap }) {
   });
 
   canvas.addEventListener('pointerup', (e) => {
-    if (!drag.on) return;
+    if (!drag.on || e.pointerId !== drag.pointerId) return;
     drag.on = false;
+    drag.pointerId = null;
     const moved = Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy);
-    if (moved < 6 && enabled) onTap(e.clientX, e.clientY);   // a tap, not a drag
+    if (moved < 8 && enabled) onTap(e.clientX, e.clientY);   // a tap, not a drag
   });
-  canvas.addEventListener('pointercancel', () => { drag.on = false; });
+  canvas.addEventListener('pointercancel', (e) => {
+    if (e.pointerId === drag.pointerId) {
+      drag.on = false;
+      drag.pointerId = null;
+    }
+  });
 
   function place(x, z, yaw = 0, y = 0) {
     Object.assign(state, { x, z, yaw, y });
@@ -76,6 +86,11 @@ export function createPlayer({ canvas, camera, pick, onTap }) {
 
   function setEnabled(value) {
     enabled = value;
+    if (!value) {
+      Object.keys(input).forEach((k) => (input[k] = 0));
+      drag.on = false;
+      drag.pointerId = null;
+    }
   }
 
   /* Moves against the room's floor shape, sliding along walls, then places the camera.
@@ -83,14 +98,19 @@ export function createPlayer({ canvas, camera, pick, onTap }) {
   function update(dt, { walkable, avatar, groundY = () => 0 }) {
     if (!enabled) Object.keys(input).forEach((k) => (input[k] = 0));
 
-    const forward = input.f - input.b;
-    const strafe = input.r - input.l;
+    const targetForward = input.f - input.b;
+    const targetStrafe = input.r - input.l;
+    movement.forward += (targetForward - movement.forward) * Math.min(1, dt * (targetForward ? 10 : 14));
+    movement.strafe += (targetStrafe - movement.strafe) * Math.min(1, dt * (targetStrafe ? 10 : 14));
+    const forward = movement.forward;
+    const strafe = movement.strafe;
     const sin = Math.sin(state.yaw);
     const cos = Math.cos(state.yaw);
     const mx = -sin * forward + cos * strafe;
     const mz = -cos * forward - sin * strafe;
-    const len = Math.hypot(mx, mz);
-    const step = len > 0 ? (SPEED * dt) / len : 0;
+    const rawLength = Math.hypot(mx, mz);
+    const len = Math.min(1, rawLength);
+    const step = rawLength > 1 ? (SPEED * dt) / rawLength : SPEED * dt;
 
     const nx = state.x + mx * step;
     const nz = state.z + mz * step;
@@ -101,8 +121,8 @@ export function createPlayer({ canvas, camera, pick, onTap }) {
     state.breath += dt;
     state.stride += dt * 9;
     state.moving += ((len > 0 ? 1 : 0) - state.moving) * Math.min(1, dt * 8);
-    const bob = Math.sin(state.stride) * 0.035 * state.moving
-              + Math.sin(state.breath * 1.6) * 0.008;
+    const bob = document.body.classList.contains('reduced-motion') ? 0 :
+      Math.sin(state.stride) * 0.035 * state.moving + Math.sin(state.breath * 1.6) * 0.008;
 
     if (avatar) {
       // the pitch (drag up or down) moves the camera up and down around the visitor

@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Virtual Museum</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231d2320'/%3E%3Cpath d='M12 20h40v6H12zm6 10h28v22H18zm8 6v12m12-12v12' fill='none' stroke='%23c9a86a' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">
 {
@@ -19,8 +20,17 @@
 
 
 <div class="pad">
-  <span></span><button data-k="f" aria-label="Forward">▲</button><span></span>
-  <button data-k="l" aria-label="Left">◀</button><button data-k="b" aria-label="Back">▼</button><button data-k="r" aria-label="Right">▶</button>
+  <span aria-hidden="true"></span>
+  <button data-k="f" aria-label="Forward">▲</button>
+  <span aria-hidden="true"></span>
+  <button data-k="l" aria-label="Left">◀</button>
+  <button data-k="b" aria-label="Back">▼</button>
+  <button data-k="r" aria-label="Right">▶</button>
+</div>
+
+<div class="bottom-actions" id="bottomActions" hidden>
+  <button class="items-button" id="itemsButton" type="button" aria-expanded="false">Items</button>
+  <button class="context-button" id="contextButton" type="button" hidden>Interact</button>
 </div>
 
 <section class="panel" id="creator" aria-label="Your visitor" hidden>
@@ -45,12 +55,14 @@
 <div class="climb" id="kartHud" hidden><button id="exitKart">Get out (E)</button></div>
 <div class="scope" id="scope" hidden><button class="scope-close" id="scopeClose">Close ✕</button></div>
 <div class="people" id="people" hidden></div>
+<div class="room-label" id="roomLabel" aria-label="Current room" hidden></div>
 <div class="room-name" id="roomName" aria-live="polite"></div>
 <section class="start" id="start" aria-label="Start">
   <div class="start-card">
     <h2>Welcome to the museum</h2>
     <label>Your name <input type="text" id="startName" maxlength="20" autocomplete="off" placeholder="Visitor"></label>
     <div id="startSlot"></div>
+    <label class="motion-option"><input type="checkbox" id="reducedMotion"> Reduce motion</label>
     <button class="primary" id="startGo">Start</button>
     <p class="start-status" id="startStatus">Choose your visitor, then press Start.</p>
   </div>

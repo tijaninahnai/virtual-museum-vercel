@@ -15,29 +15,21 @@ const ITEMS = {
   polaroid: { file: 'attribute_polaroid-onestep.glb', slot: 'right', label: 'Polaroid', pos: [-0.2045, 1.1391, 0.3096], scale: [0.055, 0.055, 0.055], rot: [0, 0, 0], pose: 'hold_r' },
   minion: { file: 'attribute_minion.glb', slot: 'left', label: 'Minion', pos: [0.2045, 1.1331, 0.3146], scale: [0.1, 0.1, 0.1], rot: [0, 0, 0], pose: 'hold_l' },
   phone: { file: 'phone.glb', slot: 'right', label: 'Phone', pos: [-0.2527, 1.6423, 0.4093], scale: [0.051, 0.051, 0.051], rot: [-0.0066, -0.6261, -0.0039], pose: 'selfie' },
-  helmet: { node: 'gear_helmet', slot: 'head', label: 'Miner hat' },
-  mask: { node: 'gear_mask', slot: 'mouth', label: 'Gas mask' },
-};
-
-/* Placement for Aulia (the Gear-up page has the same numbers). Only the placement changes, not the file. */
-const FIT_HER = {
-  brown_hat: { pos: [0.0, 1.628, 0.0], scale: [0.136, 0.136, 0.136], rot: [0, 0, 0] },
-  pink_hat: { pos: [0.0, 1.628, 0.0], scale: [0.136, 0.136, 0.136], rot: [0, 0, 0] },
-  diadem: { pos: [-0.005, 1.522, 0.005], scale: [0.094, 0.094, 0.094], rot: [0, 0, 0] },
-  glasses: { pos: [0.0, 1.549, 0.108], scale: [0.046, 0.046, 0.046], rot: [0, 0, 0] },
-  heart_glasses: { pos: [0.0, 1.513, 0.112], scale: [0.043, 0.043, 0.043], rot: [0, 0, 0] },
-  polaroid: { pos: [-0.1906, 1.0785, 0.3218], scale: [0.05, 0.05, 0.05], rot: [0, 0, 0] },
-  minion: { pos: [0.1906, 1.0725, 0.3268], scale: [0.09, 0.09, 0.09], rot: [0, 0, 0] },
-  phone: { pos: [-0.2172, 1.556, 0.3662], scale: [0.049, 0.049, 0.049], rot: [-0.054, -0.6319, -0.0319] },
+  miner_hat: { node: 'gear_helmet', slot: 'head', label: 'Miner hat' },
+  gas_mask: { node: 'gear_mask', slot: 'mouth', label: 'Gas mask' },
 };
 
 const MENU = {
-  'On the head': ['brown_hat', 'pink_hat', 'diadem', 'helmet'],
-  'On the face': ['glasses', 'heart_glasses', 'mask'],
+  'On the head': ['brown_hat', 'pink_hat', 'diadem', 'miner_hat'],
+  'On the face': ['glasses', 'heart_glasses', 'gas_mask'],
   'In the hands': ['polaroid', 'minion', 'phone'],
 };
 
-const ROOM_ONLY = { helmet: 'ijen', mask: 'ijen' };   // the rooms where an item can be worn
+const ROOM_ONLY = { miner_hat: 'ijen', gas_mask: 'ijen' };   // the rooms where an item can be worn
+const AVATARS_DATA = fetch('data/avatars.json').then((r) => {
+  if (!r.ok) throw new Error(`data/avatars.json returned ${r.status}`);
+  return r.json();
+});
 
 const fileCache = new Map();
 function loadFile(file) {
@@ -50,9 +42,13 @@ function loadFile(file) {
   return fileCache.get(file);
 }
 
-function fitFor(gender, id) {
+async function fitFor(gender, id) {
   const it = ITEMS[id];
-  return gender === 'female' && FIT_HER[id] ? { ...it, ...FIT_HER[id] } : it;
+  const data = await AVATARS_DATA;
+  const character = gender === 'female' ? 'Aulia' : 'Tijani';
+  const fitted = data.fit?.[character]?.[id];
+  if (!fitted) throw new Error(`No ${character} fit is defined for accessory "${id}"`);
+  return { ...it, ...fitted };
 }
 
 /* The head of the character: Tijani has a "head" node, Aulia only has the hair and the mesh. */
@@ -67,7 +63,7 @@ function attachTo(root, id, gender) {
     pending[id] = (async () => {
       const existing = root.children.find((c) => c.userData.attrId === id);
       if (existing) return existing;
-      const f = fitFor(gender, id);
+      const f = await fitFor(gender, id);
       const gltf = await loadFile(f.file);
       const holder = new THREE.Group();
       holder.add(gltf.scene.clone(true));
@@ -95,7 +91,7 @@ async function applyVisual(root, set, gender) {
       if (holder) holder.visible = set.has(id);
     }
   }
-  const hat = ['helmet', 'brown_hat', 'pink_hat'].some((id) => set.has(id));
+  const hat = ['miner_hat', 'brown_hat', 'pink_hat'].some((id) => set.has(id));
   const hair = root.getObjectByName('hair');
   if (hair) hair.visible = !hat;
   const under = root.getObjectByName('hair_under_helmet');
@@ -112,6 +108,9 @@ async function applyVisual(root, set, gender) {
 export function installAttributes(avatar, { roomId = () => undefined } = {}) {
   const worn = new Set();
   let phoneView = false;
+  let phoneHeight = 0;
+  let previousFov = null;
+  let shownBeforePhoneView = true;
   let lastModel = null;
   let lastRoom;
   let busy = false;
@@ -126,6 +125,9 @@ export function installAttributes(avatar, { roomId = () => undefined } = {}) {
     busy = true;
     try {
       await applyVisual(model, set, gender());
+    } catch (err) {
+      console.error('Could not apply visitor accessories:', err);
+      status.textContent = 'An accessory could not be loaded.';
     } finally {
       busy = false;
       refreshUi();
@@ -163,16 +165,31 @@ export function installAttributes(avatar, { roomId = () => undefined } = {}) {
       lastModel = model;
       if (model) apply();
     }
-    if (!phoneView || !model || !model.visible) return;
+    if (!phoneView) {
+      if (previousFov !== null) {
+        if (model) {
+          const phone = model.children.find((c) => c.userData.attrId === 'phone');
+          if (phone) phone.visible = worn.has('phone');
+          model.visible = shownBeforePhoneView;
+        }
+        cam.fov = previousFov;
+        cam.updateProjectionMatrix();
+        previousFov = null;
+      }
+      return;
+    }
+    if (!model) return;
+    model.visible = true;
     const phone = model.children.find((c) => c.userData.attrId === 'phone');
-    const head = headOf(model);
-    if (!phone || !phone.visible || !head) return;
-    const from = new THREE.Vector3(), to = new THREE.Vector3();
-    phone.getWorldPosition(from);
-    head.getWorldPosition(to);
-    cam.position.copy(from).lerp(to, 0.08);
+    if (!phone || !phone.visible) return;
+    if (previousFov === null) previousFov = cam.fov;
+    const faceY = gender() === 'female' ? 1.55 : 1.65;
+    const from = model.localToWorld(new THREE.Vector3(-0.04, faceY + 0.03 + phoneHeight, 0.78));
+    const to = model.localToWorld(new THREE.Vector3(0, faceY - 0.05, 0.06));
+    phone.visible = false;
+    cam.position.copy(from);
     cam.lookAt(to);
-    if (cam.fov !== 50) { cam.fov = 50; cam.updateProjectionMatrix(); }
+    if (cam.fov !== 45) { cam.fov = 45; cam.updateProjectionMatrix(); }
   }
 
   /* Remote visitors: the copy of the character gets the items they wear (look.worn), when it is painted. */
@@ -187,32 +204,27 @@ export function installAttributes(avatar, { roomId = () => undefined } = {}) {
   };
 
   /* The panel: a button in the corner, opening the list of attributes. */
-  const style = document.createElement('style');
-  style.textContent = `
-    #attr-box { position: fixed; right: 12px; bottom: 12px; z-index: 40; text-align: right;
-      font: 600 15px/1.3 system-ui, sans-serif; color: #f2f1ec; }
-    #attr-box button { font: inherit; border: 2px solid #f6b90d; background: #23282b; color: #f2f1ec;
-      padding: 9px 12px; border-radius: 6px; cursor: pointer; margin: 3px; }
-    #attr-box button[aria-pressed="true"] { background: #f6b90d; color: #1b1b1b; }
-    #attr-box button:disabled { opacity: .4; cursor: default; }
-    #attr-panel { margin-bottom: 8px; max-height: 46vh; overflow: auto; background: rgba(35, 40, 43, .94);
-      padding: 8px; border-radius: 8px; max-width: min(92vw, 360px); }
-    #attr-panel h2 { font-size: 13px; margin: 8px 0 2px; text-align: left; }
-    #attr-panel .row { display: flex; flex-wrap: wrap; gap: 4px; }
-    #attr-status { font-size: 13px; min-height: 1em; }
-  `;
-  document.head.append(style);
-  const box = document.createElement('div');
-  box.id = 'attr-box';
+  const box = document.getElementById('bottomActions');
+  box.hidden = false;
   const panel = document.createElement('div');
   panel.id = 'attr-panel';
   panel.hidden = true;
-  const openBtn = document.createElement('button');
-  openBtn.textContent = 'Items';
+  const openBtn = document.getElementById('itemsButton');
   openBtn.setAttribute('aria-expanded', 'false');
   const status = document.createElement('div');
   status.id = 'attr-status';
-  box.append(panel, openBtn, status);
+  panel.append(status);
+  document.body.append(panel);
+  const closePanel = document.createElement('button');
+  closePanel.type = 'button';
+  closePanel.textContent = 'Close';
+  closePanel.className = 'attr-close';
+  closePanel.onclick = () => {
+    panel.hidden = true;
+    openBtn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('panel-open');
+  };
+  panel.prepend(closePanel);
   document.body.append(box);
   const itemButtons = new Map();
   const extra = {};
@@ -242,17 +254,38 @@ export function installAttributes(avatar, { roomId = () => undefined } = {}) {
   extra.phoneCam.textContent = 'Phone camera';
   extra.phoneCam.setAttribute('aria-pressed', 'false');
   extra.phoneCam.hidden = true;
-  extra.phoneCam.onclick = () => { phoneView = !phoneView; refreshUi(); };
+  extra.phoneCam.onclick = () => {
+    if (!phoneView) shownBeforePhoneView = avatar.model?.visible ?? true;
+    phoneView = !phoneView;
+    refreshUi();
+  };
+  extra.height = document.createElement('input');
+  extra.height.type = 'range';
+  extra.height.min = '-0.4';
+  extra.height.max = '0.4';
+  extra.height.step = '0.01';
+  extra.height.value = '0';
+  extra.height.setAttribute('aria-label', 'Phone camera height');
+  extra.height.hidden = true;
+  extra.height.oninput = () => { phoneHeight = Number(extra.height.value); };
   extra.clear = document.createElement('button');
   extra.clear.textContent = 'Remove all';
   extra.clear.onclick = () => { worn.clear(); phoneView = false; apply(); };
-  row.append(extra.selfie, extra.phoneCam, extra.clear);
+  row.append(extra.selfie, extra.phoneCam, extra.height, extra.clear);
   panel.append(row);
 
   openBtn.onclick = () => {
     panel.hidden = !panel.hidden;
     openBtn.setAttribute('aria-expanded', String(!panel.hidden));
+    document.body.classList.toggle('panel-open', !panel.hidden);
   };
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.hidden) {
+      panel.hidden = true;
+      openBtn.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('panel-open');
+    }
+  });
 
   function refreshUi() {
     for (const [id, b] of itemButtons) {
@@ -262,6 +295,7 @@ export function installAttributes(avatar, { roomId = () => undefined } = {}) {
     }
     extra.selfie.setAttribute('aria-pressed', String(worn.has('phone')));
     extra.phoneCam.hidden = !worn.has('phone');
+    extra.height.hidden = !worn.has('phone');
     extra.phoneCam.setAttribute('aria-pressed', String(phoneView));
     status.textContent = busy ? 'Loading...' : '';
   }
@@ -271,6 +305,7 @@ export function installAttributes(avatar, { roomId = () => undefined } = {}) {
   function open() {
     panel.hidden = false;
     openBtn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('panel-open');
     document.getElementById('edit')?.click();
   }
 

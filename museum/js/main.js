@@ -10,7 +10,7 @@ import { createAvatar, bindPanel } from './avatar.js';
 import { installAttributes } from './attributes.js';
 
 /* Renderer and scene. Brightness is tuned in rooms.json under "lighting". */
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.3;
@@ -39,9 +39,11 @@ resize();
 /* Room state */
 const roomsById = {};
 const roomName = document.getElementById('roomName');
+const roomLabel = document.getElementById('roomLabel');
 let current = null;      // { data, res } for the room on screen
 let busy = false;        // true while fading or loading
 let armed = false;       // doors fire only after stepping out of a doorway
+let contextUpdateAt = 0;
 let nameTimer = 0;
 let videoClock = 0;
 const tmp = new THREE.Vector3();
@@ -51,7 +53,6 @@ let climbHeld = 0;       // +1 while the on-screen Climb button is held, -1 for 
 let climbDrag = 0;
 let driving = null;
 let ridingAlong = null;   // the vehicle you ride along on as a passenger                        // the go-kart record while the visitor drives one
-const KART_Y = 4.8;                        // the height of the bridge deck
 const kartHud = document.getElementById('kartHud');
 const scopeEl = document.getElementById('scope');
 let scopeOn = null;                        // the telescope being looked through, if any       // metres dragged up (+) or down (-) on the screen since the last frame
@@ -131,6 +132,8 @@ async function enterRoom(id, spawn, boarding = false) {
     const res = await buildRoom(data, extra);
     scene.add(res.group);
     current = { data, res };
+    roomLabel.textContent = data.name;
+    roomLabel.hidden = false;
     climbing = null;
     multi.join(data.id);
     createdKarts.clear();
@@ -145,11 +148,24 @@ async function enterRoom(id, spawn, boarding = false) {
     scene.background = new THREE.Color(look.background ?? '#101312');
     scene.fog = look.fog ? new THREE.Fog(look.fog.color, look.fog.near ?? 8, look.fog.far ?? 30) : null;
     const [sx, sz] = freeSpawn(res, spawn.x, spawn.z);
-    player.place(sx, sz, spawn.yaw ?? 0, spawn.y ?? 0);
+    const arrival = boarding && data.train?.openOnArrival;
+    if (arrival) {
+      const outX = sx - (data.train.x ?? 0);
+      const outZ = sz - (data.train.z ?? 0);
+      const outLength = Math.hypot(outX, outZ) || 1;
+      player.place(sx - (outX / outLength) * 0.7, sz - (outZ / outLength) * 0.7, spawn.yaw ?? 0, spawn.y ?? 0);
+    } else {
+      player.place(sx, sz, spawn.yaw ?? 0, spawn.y ?? 0);
+    }
     armed = false;
     res.bornAt = clock.elapsedTime;
     addCarried(data.pickups ?? []);
     await fadeIn();
+    if (arrival) {
+      for (let i = 0; i < 40 && current.res.train && current.res.train.open < 0.98; i++)
+        await new Promise((r) => setTimeout(r, 50));
+      await walkPlayerTo(sx, sz, 0.7);
+    }
     flashRoomName(data.name);
   } catch (err) {
     console.error(err);
@@ -170,6 +186,25 @@ async function closeTrainDoors(res) {
   for (let i = 0; i < 120 && !res.train.departDone; i++) await wait(50);
 }
 
+async function walkPlayerTo(x, z, duration) {
+  const start = { x: player.state.x, z: player.state.z, yaw: player.state.yaw };
+  const dx = x - start.x;
+  const dz = z - start.z;
+  const yaw = Math.hypot(dx, dz) > 0.05 ? Math.atan2(-dx, -dz) : start.yaw;
+  const yawDelta = Math.atan2(Math.sin(yaw - start.yaw), Math.cos(yaw - start.yaw));
+  const began = performance.now();
+  while (true) {
+    const u = THREE.MathUtils.clamp((performance.now() - began) / (duration * 1000), 0, 1);
+    const eased = u * u * (3 - 2 * u);
+    const px = start.x + dx * eased;
+    const pz = start.z + dz * eased;
+    const y = current.res.groundY(px, pz, player.state.y);
+    player.place(px, pz, start.yaw + yawDelta * eased, y);
+    if (u >= 1) break;
+    await new Promise(requestAnimationFrame);
+  }
+}
+
 const boardPrompt = document.createElement('button');
 boardPrompt.textContent = 'Board the train (E)';
 Object.assign(boardPrompt.style, {
@@ -188,9 +223,14 @@ addEventListener('keydown', (e) => {
 function checkDoors() {
   const { x, z } = player.state;
   const near = (d, r) => Math.hypot(x - d.trigger.x, z - d.trigger.z) < r;
-  const free = !viewer.isOpen() && !(startScreen && startScreen.isOpen());
+  const free = !viewer.isOpen() && !scopeOn && !document.body.classList.contains('panel-open') &&
+    !(startScreen && startScreen.isOpen());
+  if (!free) {
+    boardPrompt.style.display = 'none';
+    return;
+  }
   const board = current.res.doors.find((d) => d.board);
-  const canBoard = !!board && free && !driving && current.res.trainArrived && near(board, 2.2);
+  const canBoard = !!board && free && !driving && current.res.trainArrived && current.res.train?.open > 0.98 && near(board, 2.2);
   boardPrompt.style.display = canBoard ? 'block' : 'none';
 
   const door = current.res.doors.find((d) => !d.board && near(d, d.radius));
@@ -204,13 +244,74 @@ function checkDoors() {
   }
 }
 
+function updateContextAction() {
+  const button = document.getElementById('contextButton');
+  if (!current || busy || viewer.isOpen() || scopeOn || document.body.classList.contains('panel-open') ||
+      (startScreen && startScreen.isOpen())) {
+    button.hidden = true;
+    return;
+  }
+  const s = player.state;
+  let action = null;
+  if (driving || ridingAlong) action = { label: 'Exit', run: exitKart };
+  else {
+    const board = current.res.doors.find((d) => d.board);
+    if (board && current.res.trainArrived && current.res.train?.open > 0.98 &&
+        Math.hypot(s.x - board.trigger.x, s.z - board.trigger.z) < 2.2)
+      action = { label: 'Board', run: boardTrain };
+    if (!action && climbing)
+      action = { label: 'Climb', run: () => { climbHeld = 1; } };
+    if (!action) {
+      const rope = current.res.ropes.find((r) => Math.hypot(s.x - r.x, s.z - r.z) < 1.2);
+      if (rope) action = { label: 'Climb', run: () => { climbHeld = 1; setTimeout(() => { climbHeld = 0; }, 700); } };
+    }
+    if (!action) {
+      const vehicle = current.res.vehicles.find((v) => Math.hypot(s.x - v.x, s.z - v.z) < 3.5);
+      if (vehicle) action = { label: 'Ride', run: () => tryEnterKart(vehicle.item) };
+    }
+    if (!action) {
+      const pickup = current.res.pickables
+        .map((p) => p.userData.art)
+        .find((art) => art?.pickup && Math.hypot(s.x - art.x, s.z - art.z) < 3);
+      if (pickup) action = { label: 'Take', run: () => grab(pickup) };
+    }
+    if (!action) {
+      const scope = current.res.pickables
+        .map((p) => p.userData.art)
+        .find((art) => art?.scope && Math.hypot(s.x - art.x, s.z - art.z) < 3.5);
+      if (scope) action = { label: 'Look', run: () => enterScope(scope) };
+    }
+  }
+  button.hidden = !action;
+  if (action) {
+    button.textContent = action.label;
+    button.onclick = action.run;
+  }
+}
+
 /* Gets on the train: the doors shut, the train leaves, and the room changes. */
-function boardTrain() {
+async function boardTrain() {
   if (busy || !current || driving) return;
   const board = current.res.doors.find((d) => d.board);
-  if (!board || !current.res.trainArrived) return;
+  if (!board || !current.res.trainArrived || current.res.train?.open < 0.98) return;
   boardPrompt.style.display = 'none';
-  enterRoom(board.to, board.spawn, true);
+  const train = current.data.train;
+  const inwardX = (train.x - board.trigger.x);
+  const inwardZ = (train.z - board.trigger.z);
+  const inwardLength = Math.hypot(inwardX, inwardZ) || 1;
+  const insideX = board.trigger.x + (inwardX / inwardLength) * 0.8;
+  const insideZ = board.trigger.z + (inwardZ / inwardLength) * 0.8;
+  busy = true;
+  try {
+    await walkPlayerTo(board.trigger.x, board.trigger.z, 0.6);
+    await walkPlayerTo(insideX, insideZ, 0.5);
+    busy = false;
+    await enterRoom(board.to, board.spawn, true);
+  } catch (err) {
+    console.error('Could not board the train:', err);
+    busy = false;
+    flashRoomName('Could not board the train', 1800);
+  }
 }
 
 /* A moving walkway carries the visitor while they stand on it. */
@@ -247,7 +348,8 @@ function tick() {
     const rampRaw = THREE.MathUtils.clamp((t - res.bornAt) / 1.6, 0, 1);
     const ramp = 1 - Math.pow(1 - rampRaw, 3);        // ease-out
 
-    const free = !busy && !viewer.isOpen() && !driving && !ridingAlong && !scopeOn && !(startScreen && startScreen.isOpen());
+    const free = !busy && !viewer.isOpen() && !driving && !ridingAlong && !scopeOn &&
+      !document.body.classList.contains('panel-open') && !(startScreen && startScreen.isOpen());
     if (ridingAlong) followRide();
     if (driving) drive(dt);
     if (driving) checkDoors();   // a go-kart can go through a tunnel
@@ -261,6 +363,10 @@ function tick() {
     if (free) carryOnConveyors(dt, res);
     avatar.follow(player.state);
     updateVideos(dt);
+    if (t - contextUpdateAt >= 0.12) {
+      contextUpdateAt = t;
+      updateContextAction();
+    }
     const lit = inventory.includes('light');
     headlamp.intensity += ((lit ? 45 : 0) - headlamp.intensity) * Math.min(1, dt * 6);
     headlamp.position.copy(camera.position);

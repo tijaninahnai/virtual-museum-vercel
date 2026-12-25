@@ -107,7 +107,14 @@ function sendTick() {
       id: myId, room: roomId, name: myName,
       x: st.x, y: st.y, z: st.z, yaw: st.yaw,
       driving: !!s.kart,
-      look: s.look ? { gender: s.look.gender, shirt: s.look.shirt, hair: s.look.hair } : null,
+      look: s.look ? {
+        v: 1,
+        character: s.look.gender,
+        gender: s.look.gender,
+        shirt: s.look.shirt,
+        hair: s.look.hair,
+        worn: Array.isArray(s.look.worn) ? [...s.look.worn] : [],
+      } : null,
     },
   });
   if (s.kart) sendObject(s.kart);

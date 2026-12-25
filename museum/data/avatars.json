@@ -1,0 +1,57 @@
+{
+  "characters": {
+    "Tijani": {
+      "file": "Tijani.glb",
+      "gender": "male",
+      "scale": 0.956,
+      "height": 1.75,
+      "shirtMeshes": ["polo", "collar", "placket", "btn1", "btn2", "badge"],
+      "hairMeshes": ["hair", "hair_under_helmet"],
+      "gear": ["gear_helmet", "gear_mask"]
+    },
+    "Aulia": {
+      "file": "aulia.glb",
+      "gender": "female",
+      "scale": 1.027,
+      "height": 1.75,
+      "shirtMeshes": ["blouse", "vest"],
+      "hairMeshes": ["hair", "hair_under_helmet"],
+      "gear": ["gear_helmet", "gear_mask"]
+    }
+  },
+  "hatItems": ["brown_hat", "pink_hat", "miner_hat"],
+  "items": {
+    "brown_hat": {"slot": "head", "file": "attribute_brown-cowboy-hat.glb"},
+    "pink_hat": {"slot": "head", "file": "attribute_pink_cowboyhat.glb"},
+    "diadem": {"slot": "head", "file": "attribute_sesame-plush-diadem.glb"},
+    "miner_hat": {"slot": "head", "node": "gear_helmet"},
+    "glasses": {"slot": "face", "file": "attribute_glasses.glb"},
+    "heart_glasses": {"slot": "face", "file": "attributess_heart-devil-glasses.glb"},
+    "gas_mask": {"slot": "mouth", "node": "gear_mask"},
+    "polaroid": {"slot": "right", "file": "attribute_polaroid-onestep.glb", "pose": "hold_r"},
+    "minion": {"slot": "left", "file": "attribute_minion.glb", "pose": "hold_l"},
+    "phone": {"slot": "right", "file": "phone.glb", "pose": "selfie"}
+  },
+  "fit": {
+    "Tijani": {
+      "brown_hat": {"pos": [0.0,1.732,-0.008],"scale": [0.12,0.12,0.12],"rot": [0,0,0]},
+      "pink_hat": {"pos": [0.0,1.732,-0.008],"scale": [0.12,0.12,0.12],"rot": [0,0,0]},
+      "diadem": {"pos": [-0.004,1.682,-0.008],"scale": [0.077,0.077,0.077],"rot": [0,0,0]},
+      "glasses": {"pos": [0.0,1.652,0.103],"scale": [0.051,0.051,0.051],"rot": [0,0,0]},
+      "heart_glasses": {"pos": [0.0,1.614,0.108],"scale": [0.047,0.047,0.047],"rot": [0,0,0]},
+      "polaroid": {"pos": [-0.2045,1.1391,0.3096],"scale": [0.055,0.055,0.055],"rot": [0,0,0]},
+      "minion": {"pos": [0.2045,1.1331,0.3146],"scale": [0.1,0.1,0.1],"rot": [0,0,0]},
+      "phone": {"pos": [-0.2527,1.6423,0.4093],"scale": [0.051,0.051,0.051],"rot": [-0.0066,-0.6261,-0.0039]}
+    },
+    "Aulia": {
+      "brown_hat": {"pos": [0.0,1.628,0.0],"scale": [0.136,0.136,0.136],"rot": [0,0,0]},
+      "pink_hat": {"pos": [0.0,1.628,0.0],"scale": [0.136,0.136,0.136],"rot": [0,0,0]},
+      "diadem": {"pos": [-0.005,1.522,0.005],"scale": [0.094,0.094,0.094],"rot": [0,0,0]},
+      "glasses": {"pos": [0.0,1.549,0.108],"scale": [0.046,0.046,0.046],"rot": [0,0,0]},
+      "heart_glasses": {"pos": [0.0,1.513,0.112],"scale": [0.043,0.043,0.043],"rot": [0,0,0]},
+      "polaroid": {"pos": [-0.1906,1.0785,0.3218],"scale": [0.05,0.05,0.05],"rot": [0,0,0]},
+      "minion": {"pos": [0.1906,1.0725,0.3268],"scale": [0.09,0.09,0.09],"rot": [0,0,0]},
+      "phone": {"pos": [-0.2172,1.556,0.3662],"scale": [0.049,0.049,0.049],"rot": [-0.054,-0.6319,-0.0319]}
+    }
+  }
+}

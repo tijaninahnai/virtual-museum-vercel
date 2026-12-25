@@ -105,7 +105,7 @@
       "art": [
         {
           "type": "image",
-          "src": "art/painting1.jpg",
+          "src": "art/airport_1_airport-1.jpg",
           "title": "Painting One",
           "x": 5.6,
           "y": 1.8,
@@ -115,7 +115,7 @@
         },
         {
           "type": "image",
-          "src": "art/painting2.jpg",
+          "src": "art/airport_2_airport-4.jpg",
           "title": "Painting Two",
           "x": 5.6,
           "y": 1.8,
@@ -296,7 +296,7 @@
       "art": [
         {
           "type": "image",
-          "src": "art/painting1.jpg",
+          "src": "art/north_1_north-10.jpg",
           "title": "Painting One",
           "x": 0,
           "y": 1.8,
@@ -687,7 +687,7 @@
       ],
       "murals": [
         {
-          "src": "art/bromo.jpg",
+          "src": "art/bromo_1_bromo.jpg",
           "chain": [
             2,
             18
@@ -1151,6 +1151,27 @@
           "z": -1.5,
           "ry": -1.5708,
           "w": 2.2
+        },
+        {
+          "x": 9.6,
+          "y": 4.6,
+          "z": 2.5,
+          "ry": -1.5708,
+          "w": 2.2
+        },
+        {
+          "x": 9.6,
+          "y": 4.6,
+          "z": 6.5,
+          "ry": -1.5708,
+          "w": 2.2
+        },
+        {
+          "x": 9.6,
+          "y": 4.6,
+          "z": 10.5,
+          "ry": -1.5708,
+          "w": 2.2
         }
       ]
     },
@@ -1561,6 +1582,7 @@
           "title": "Barelang Bridge",
           "x": 1.21,
           "z": 0,
+          "modelOffsetY": 1.819,
           "y": -5.57,
           "noPlinth": true,
           "length": 95.23
@@ -1745,7 +1767,35 @@
           "w": 1.1
         },
         {
+          "x": -16,
+          "y": 1.5,
+          "z": -1.15,
+          "ry": 0,
+          "w": 1.1
+        },
+        {
+          "x": 4,
+          "y": 1.5,
+          "z": -1.15,
+          "ry": 0,
+          "w": 1.1
+        },
+        {
+          "x": 22,
+          "y": 1.5,
+          "z": -1.15,
+          "ry": 0,
+          "w": 1.1
+        },
+        {
           "x": -18,
+          "y": 1.5,
+          "z": 1.15,
+          "ry": 3.14159,
+          "w": 1.1
+        },
+        {
+          "x": -12,
           "y": 1.5,
           "z": 1.15,
           "ry": 3.14159,
@@ -1759,7 +1809,21 @@
           "w": 1.1
         },
         {
+          "x": 8,
+          "y": 1.5,
+          "z": 1.15,
+          "ry": 3.14159,
+          "w": 1.1
+        },
+        {
           "x": 16,
+          "y": 1.5,
+          "z": 1.15,
+          "ry": 3.14159,
+          "w": 1.1
+        },
+        {
+          "x": 22,
           "y": 1.5,
           "z": 1.15,
           "ry": 3.14159,
@@ -3412,7 +3476,7 @@
       "objects": [
         {
           "model": "models/prambanan.glb",
-          "title": "Prambanan",
+          "title": "Maya pyramid diorama (asset mismatch)",
           "x": 0,
           "z": -18,
           "y": 0,

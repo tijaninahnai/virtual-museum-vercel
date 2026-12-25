@@ -2,6 +2,7 @@
    The first room loads behind it, and the screen closes when you press Start and the room is ready. */
 import { setName } from './multiplayer.js';
 import { bindPanel } from './avatar.js';
+import { setReducedMotion } from './rooms.js';
 
 export function setupStart(avatar, roomReady) {
   const screen = document.getElementById('start');
@@ -10,9 +11,20 @@ export function setupStart(avatar, roomReady) {
   const status = document.getElementById('startStatus');
   const creator = document.getElementById('creator');
   const slot = document.getElementById('startSlot');
+  const motion = document.getElementById('reducedMotion');
   let pressed = false;
 
   nameEl.value = localStorage.getItem('museumName') || '';
+  const savedMotion = localStorage.getItem('reducedMotion');
+  motion.checked = savedMotion === 'true' ||
+    (savedMotion === null && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  setReducedMotion(motion.checked);
+  document.body.classList.toggle('reduced-motion', motion.checked);
+  motion.addEventListener('change', () => {
+    localStorage.setItem('reducedMotion', String(motion.checked));
+    setReducedMotion(motion.checked);
+    document.body.classList.toggle('reduced-motion', motion.checked);
+  });
   slot.appendChild(creator);
   creator.hidden = false;
   bindPanel(avatar);
@@ -24,7 +36,7 @@ export function setupStart(avatar, roomReady) {
     setName(name);
     pressed = true;
     go.disabled = true;
-    status.textContent = 'Loading the airport…';
+    status.textContent = 'Loading the museum…';
   };
 
   const timer = setInterval(() => {

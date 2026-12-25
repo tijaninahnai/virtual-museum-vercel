@@ -10,6 +10,11 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildFootprint, outlineFootprint, boundsRect, centroid, sideOf, subtract, WALL } from './footprint.js';
 
 const textureLoader = new THREE.TextureLoader();
+let reducedMotion = false;
+
+export function setReducedMotion(value) {
+  reducedMotion = !!value;
+}
 
 /* Things the visitor has picked up, kept while the page is open. */
 export const grabbed = new Set();
@@ -28,7 +33,7 @@ export async function buildRoom(data, extra = []) {
 
   const footprint = data.outline ? outlineFootprint(data.outline) : buildFootprint(rects);
   const group = new THREE.Group();
-  const res = { group, footprint, pickables: [], videos: [], doors: [], conveyors: [], anim: [], bornAt: 0, ropes: data.ropes ?? [], vehicles: [], drive: data.drive ?? null };
+  const res = { group, footprint, pickables: [], videos: [], doors: [], conveyors: [], anim: [], bornAt: 0, ropes: data.ropes ?? [], vehicles: [], drive: data.drive ?? null, realLights: 0 };
   const ramps = data.ramps ?? [];
   // Rock tops marked walk can be stood on, the same as a platform
   const platforms = [
@@ -106,9 +111,15 @@ export async function buildRoom(data, extra = []) {
   // Pictures named <room>_<number>_<title> fill the frames of their room, in the order of their numbers
   if (data.frames) {
     const { placed } = assignFrames(PICTURES.filter((p) => p.room === data.id), data.frames);
+    const capacity = data.frames.length;
+    const available = PICTURES.filter((p) => p.room === data.id).length;
+    if (available > capacity) console.warn(`Museum: ${data.id} has ${available} art files but only ${capacity} frames`);
     data.frames.forEach((f, i) => {
       const item = { title: 'Empty frame', x: f.x, y: f.y, z: f.z, ry: f.ry ?? 0, w: f.w ?? 1.1 };
-      if (placed[i]) { item.title = placed[i].title || placed[i].file; item.src = `art/${encodeURIComponent(placed[i].file)}`; }
+      if (placed[i]) {
+        item.title = placed[i].title || placed[i].file;
+        item.src = `art/${placed[i].file.split('/').map(encodeURIComponent).join('/')}`;
+      }
       addArt(item, ctx);
     });
   }
@@ -138,10 +149,13 @@ export function disposeRoom(res) {
     el.load();
   });
   res.group.traverse((o) => {
-    o.geometry?.dispose();
+    if (!o.userData.cachedGeometry) o.geometry?.dispose();
+    if (o.userData.cachedMaterial) return;
     const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
     mats.forEach((m) => {
-      for (const key in m) if (m[key]?.isTexture) m[key].dispose();
+      if (!m.userData?.cachedTextures) {
+        for (const key in m) if (m[key]?.isTexture) m[key].dispose();
+      }
       m.dispose();
     });
   });
@@ -297,11 +311,14 @@ function addRoomLights({ res, rects, h, t, light }) {
       }
     }
 
-    const pl = new THREE.PointLight(light, 0, 0, 2);
-    pl.position.set(r.x, h - 1.2, r.z);
-    res.group.add(pl);
-    const base = t.roomLight ?? 40;
-    res.anim.push((_, ramp) => { pl.intensity = base * ramp; });
+    if (res.realLights < 4) {
+      const pl = new THREE.PointLight(light, 0, Math.max(r.w, r.d) * 1.4, 2);
+      pl.position.set(r.x, h - 1.2, r.z);
+      res.group.add(pl);
+      res.realLights++;
+      const base = t.roomLight ?? 40;
+      res.anim.push((_, ramp) => { pl.intensity = base * ramp; });
+    }
   }
 
   res.anim.push((_, ramp) => {
@@ -311,7 +328,7 @@ function addRoomLights({ res, rects, h, t, light }) {
 
 /* Slow drifting dust motes that catch the light. */
 function addDust({ res, t, h, rects, light }) {
-  const want = t.dust ?? 80;
+  const want = Math.min(t.dust ?? 80, 40);
   const base = new Float32Array(want * 3);
   const phase = new Float32Array(want);
   let n = 0;
@@ -337,10 +354,16 @@ function addDust({ res, t, h, rects, light }) {
     depthWrite: false, blending: THREE.AdditiveBlending,
   });
   const points = new THREE.Points(geo, mat);
+  points.visible = !reducedMotion;
   points.frustumCulled = false;
   res.group.add(points);
 
+  let lastUpdate = -1;
   res.anim.push((tm, ramp) => {
+    points.visible = !reducedMotion;
+    if (reducedMotion) return;
+    if (tm - lastUpdate < 1 / 20) return;
+    lastUpdate = tm;
     const a = pos.array;
     for (let i = 0; i < n; i++) {
       const p = phase[i];
@@ -376,7 +399,9 @@ function addConveyor(c, ctx) {
   }
 
   res.conveyors.push(c);
-  res.anim.push((tm) => { tex.offset.y = (tm * c.speed / 0.8) % 1; });
+  res.anim.push((tm) => {
+    if (!reducedMotion) tex.offset.y = (tm * c.speed / 0.8) % 1;
+  });
 }
 
 /* A doorway on the outer wall nearest to (x, z), with a sign above it. */
@@ -456,9 +481,9 @@ function addTrain(t, { res, pending }) {
       doors.push({ node: pair.L, x0: pair.L.position.x, shut }, { node: pair.R, x0: pair.R.position.x, shut });
     }
 
-    const open = t.doorsOpen === false ? 0 : 1;
+    const open = t.slide || t.openOnArrival ? 0 : (t.doorsOpen === false ? 0 : 1);
     const state = { open, target: t.openOnArrival ? 1 : open, last: null, arriveAt: null,
-      departRequested: false, departAt: null, departDone: false };
+    arrivedAt: null, departRequested: false, departAt: null, departDone: false };
     res.train = state;
     res.anim.push((tm) => {
       if (t.slide && train) {
@@ -477,6 +502,10 @@ function addTrain(t, { res, pending }) {
           const e = 1 - Math.pow(1 - u, 3);
           train.position.x = trainX + t.slide.from + (t.slide.to - t.slide.from) * e;
           res.trainArrived = u >= 1;
+          if (res.trainArrived) {
+            if (state.arrivedAt === null) state.arrivedAt = tm;
+            if (tm - state.arrivedAt >= 0.2) state.target = 1;
+          }
         }
       }
       const dt = state.last === null ? 0 : Math.min(0.1, tm - state.last);
@@ -487,6 +516,7 @@ function addTrain(t, { res, pending }) {
     });
   }).catch((err) => {
     res.trainArrived = true;                       // without the model the platform still works
+    addModelPlaceholder({ model: t.model, title: 'Missing train model', x: t.x ?? 0, z: t.z ?? 0, length: 12 }, { res }, 0);
     console.warn(`Could not load train ${t.model}:`, err);
   }));
 }
@@ -519,7 +549,9 @@ function mergeStatic(root) {
     const merged = mergeGeometries(geos, false);
     if (!merged) continue;
     for (const o of meshes) o.parent.remove(o);
-    root.add(new THREE.Mesh(merged, mat));
+    const mesh = new THREE.Mesh(merged, mat);
+    mesh.userData.cachedMaterial = true;
+    root.add(mesh);
   }
 }
 
@@ -660,7 +692,7 @@ function addArt(item, ctx) {
   );
   frame.position.z = -0.03;
 
-  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
+  const mat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   g.add(frame, new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat));
 
   if (item.type === 'video' || isVideo(item.src)) {
@@ -691,16 +723,19 @@ function addArt(item, ctx) {
     );
   }
 
-  const spot = new THREE.SpotLight(light, 0, 14, Math.PI / 7, 0.5, 1.5);
-  spot.position.set(item.x + Math.sin(ry) * 3, Math.min(5, h - 0.4), item.z + Math.cos(ry) * 3);
-  spot.target = g;
-  const base = t.spot ?? 55;
-  const phase = Math.random() * Math.PI * 2;
-  res.anim.push((tm, ramp) => {
-    spot.intensity = base * ramp * (1 + 0.04 * Math.sin(tm * 0.9 + phase));
-  });
-
-  res.group.add(spot, g);
+  if (res.realLights < 11) {
+    const spot = new THREE.SpotLight(light, 0, 14, Math.PI / 7, 0.5, 1.5);
+    spot.position.set(item.x + Math.sin(ry) * 3, Math.min(5, h - 0.4), item.z + Math.cos(ry) * 3);
+    spot.target = g;
+    res.realLights++;
+    const base = t.spot ?? 55;
+    const phase = Math.random() * Math.PI * 2;
+    res.anim.push((tm, ramp) => {
+      spot.intensity = base * ramp * (1 + 0.04 * Math.sin(tm * 0.9 + phase));
+    });
+    res.group.add(spot);
+  }
+  res.group.add(g);
   res.pickables.push(g);
 }
 
@@ -744,12 +779,15 @@ function addObject(item, ctx) {
     }
   }
 
-  const spot = new THREE.SpotLight(light, 0, 10, Math.PI / 9, 0.6, 1.5);
-  spot.position.set(item.x, h - 0.6, item.z);
-  spot.target.position.set(item.x, baseY + 0.5, item.z);
-  const base = t.objectSpot ?? 60;
-  res.anim.push((_, ramp) => { spot.intensity = base * ramp; });
-  res.group.add(spot, spot.target);
+  if (res.realLights < 11) {
+    const spot = new THREE.SpotLight(light, 0, 10, Math.PI / 9, 0.6, 1.5);
+    spot.position.set(item.x, h - 0.6, item.z);
+    spot.target.position.set(item.x, baseY + 0.5, item.z);
+    const base = t.objectSpot ?? 60;
+    res.anim.push((_, ramp) => { spot.intensity = base * ramp; });
+    res.group.add(spot, spot.target);
+    res.realLights++;
+  }
 
   const modelLoad = loadModel(item.model).then((gltf) => {
     const model = gltf.scene;
@@ -766,6 +804,7 @@ function addObject(item, ctx) {
           if (m.name !== item.recolour.material) return m;
           const c = m.clone();
           c.color.set(item.recolour.colour);
+          c.userData.cachedTextures = true;
           return c;
         });
         o.material = Array.isArray(o.material) ? next : next[0];
@@ -781,7 +820,10 @@ function addObject(item, ctx) {
     });
     for (const a of item.animate ?? []) {        // a part that turns, like the globe or the ferris wheel
       const node = model.getObjectByName(a.name);
-      if (node) { const base = node.rotation[a.axis]; res.anim.push((tm) => { node.rotation[a.axis] = base + tm * a.speed; }); }
+      if (node) {
+        const base = node.rotation[a.axis];
+        res.anim.push((tm) => { node.rotation[a.axis] = base + (reducedMotion ? 0 : tm * a.speed); });
+      }
     }
     const box = new THREE.Box3().setFromObject(model);
     const size = box.getSize(new THREE.Vector3());
@@ -793,6 +835,7 @@ function addObject(item, ctx) {
     const zS = item.zScale ?? 1;                // depth multiplier, for shops that are deeper than they are wide
     model.scale.set(k, k, k * zS);
     model.position.set(-center.x * k, -box.min.y * k, -center.z * k * zS);
+    model.position.y += item.modelOffsetY ?? 0;
 
     const pivot = new THREE.Group();
     pivot.position.set(item.x, baseY, item.z);
@@ -806,11 +849,14 @@ function addObject(item, ctx) {
     }
     if (item.drive) res.vehicles.push({ item, pivot, x: item.x, y: item.y ?? 0, z: item.z, yaw: (item.ry ?? 0) - Math.PI, speed: 0 });   // driven by main.js
     if (!item.drive) res.anim.push((tm) => {
-      pivot.position.y = baseY + Math.sin(tm * (item.bobSpeed ?? 1)) * (item.bob ?? 0);
-      pivot.rotation.y = (item.ry ?? 0) + tm * (item.spin ?? 0);
-      pivot.rotation.z = Math.sin(tm * (item.bobSpeed ?? 1) * 0.5) * (item.sway ?? 0);
+      pivot.position.y = baseY + (reducedMotion ? 0 : Math.sin(tm * (item.bobSpeed ?? 1)) * (item.bob ?? 0));
+      pivot.rotation.y = (item.ry ?? 0) + (reducedMotion ? 0 : tm * (item.spin ?? 0));
+      pivot.rotation.z = reducedMotion ? 0 : Math.sin(tm * (item.bobSpeed ?? 1) * 0.5) * (item.sway ?? 0);
     });
-  }).catch((err) => console.warn(`Could not load model ${item.model}:`, err));
+  }).catch((err) => {
+    addModelPlaceholder(item, { res }, baseY);
+    console.warn(`Could not load model ${item.model}; showing a labelled placeholder:`, err);
+  });
   if (!item.defer) pending.push(modelLoad);
 }
 
@@ -1012,6 +1058,10 @@ function addSmoke(count, ctx, opts = {}) {
     puffs.push({ s, mat, x, z, phase: Math.random(), drift: Math.random() * Math.PI * 2 });
   }
   res.anim.push((tm, ramp) => {
+    if (reducedMotion) {
+      for (const p of puffs) p.mat.opacity = 0;
+      return;
+    }
     for (const p of puffs) {
       const life = (tm * 0.07 + p.phase) % 1;      // one cycle every ~14 s
       p.s.position.set(
@@ -1222,6 +1272,7 @@ function addProp(p, { res, pending, blockers }) {
     const found = p.node ? gltf.scene.getObjectByName(p.node) : gltf.scene;
     if (!found) console.warn('No piece named', p.node, 'in', p.model);
     const model = (found ?? gltf.scene).clone();
+    markCachedModel(model);
     model.position.set(0, 0, 0);
     model.rotation.set(0, 0, 0);
     model.scale.set(1, 1, 1);
@@ -1237,7 +1288,10 @@ function addProp(p, { res, pending, blockers }) {
     pivot.add(model);
     res.group.add(pivot);
     if (p.block === 'mesh') blockers.push(...meshCells(pivot));   // solid where the model really is
-  }).catch((err) => console.warn(`Could not load prop ${p.model}:`, err)));
+  }).catch((err) => {
+    addModelPlaceholder(p, { res }, (p.y ?? 0) + (p.stand?.h ?? 0));
+    console.warn(`Could not load prop ${p.model}; showing a labelled placeholder:`, err);
+  }));
 }
 
 /* Gas rising from a vent: small bubbles that swell and pop, and slow pale clouds. */
@@ -1457,7 +1511,61 @@ function addRope(r, { res }) {
 
 /* Each model file is loaded once and copied for each use, so going back into a room is quick. */
 function loadModel(url) {
-  return getModel(url).then((gltf) => ({ scene: gltf.scene.clone(true) }));
+  return getModel(url).then((gltf) => {
+    const scene = gltf.scene.clone(true);
+    markCachedModel(scene);
+    return { scene };
+  });
+}
+
+function markCachedModel(root) {
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    o.userData.cachedGeometry = true;
+    o.userData.cachedMaterial = true;
+  });
+}
+
+function addModelPlaceholder(item, { res }, y = item.y ?? 0) {
+  const height = item.height ?? (item.length ? item.length * 0.42 : 1.2);
+  const width = item.length ?? height * 0.8;
+  const depth = item.length ? item.length * 0.62 : height * 0.8;
+  const pivot = new THREE.Group();
+  pivot.position.set(item.x ?? 0, y, item.z ?? 0);
+  pivot.rotation.y = item.ry ?? 0;
+  const box = new THREE.Mesh(
+    new THREE.BoxGeometry(width, height, depth),
+    new THREE.MeshStandardMaterial({ color: '#b59b70', roughness: 0.85, metalness: 0.05 })
+  );
+  box.position.y = height / 2;
+  pivot.add(box);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#242724';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#e8c98f';
+  ctx.font = 'bold 30px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const modelName = item.title ?? item.model?.split('/').pop()?.replace(/\.glb$/i, '') ?? 'Missing model';
+  ctx.fillText(modelName, canvas.width / 2, 48, canvas.width - 32);
+  ctx.font = '18px system-ui, sans-serif';
+  ctx.fillStyle = '#c5c8c4';
+  ctx.fillText('Model not installed', canvas.width / 2, 94);
+  const labelMap = new THREE.CanvasTexture(canvas);
+  labelMap.colorSpace = THREE.SRGBColorSpace;
+  const label = new THREE.Mesh(
+    new THREE.PlaneGeometry(Math.min(width * 0.9, 3), Math.min(height * 0.28, 0.8)),
+    new THREE.MeshBasicMaterial({ map: labelMap, side: THREE.DoubleSide })
+  );
+  label.position.set(0, height * 0.68, depth / 2 + 0.01);
+  pivot.add(label);
+  pivot.userData.art = item;
+  res.group.add(pivot);
+  res.pickables.push(pivot);
 }
 
 function getModel(url) {
@@ -1603,7 +1711,7 @@ function flushBoxes(res) {
 /* Falling snowflakes in a box of the room. */
 function addSnow(s, { res }) {
   const [x0, x1, z0, z1, y0, y1] = s.box;
-  const n = s.count ?? 300;
+  const n = Math.min(s.count ?? 300, 240);
   const pos = new Float32Array(n * 3);
   const phase = new Float32Array(n);
   const speed = new Float32Array(n);
@@ -1615,9 +1723,15 @@ function addSnow(s, { res }) {
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  res.group.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.1, transparent: true, opacity: 0.9 })));
+  const snow = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.1, transparent: true, opacity: 0.9 }));
+  snow.visible = !reducedMotion;
+  res.group.add(snow);
   const h = y1 - y0;
+  let lastUpdate = -1;
   res.anim.push((tm) => {
+    snow.visible = !reducedMotion;
+    if (reducedMotion || tm - lastUpdate < 1 / 20) return;
+    lastUpdate = tm;
     for (let i = 0; i < n; i++) pos[i * 3 + 1] = y0 + (((phase[i] - tm * speed[i]) % h) + h) % h;   // falls, then starts again at the top
     geo.attributes.position.needsUpdate = true;
   });

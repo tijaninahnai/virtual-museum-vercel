@@ -1,5 +1,9 @@
 # Virtual Museum
 
+The room layout, doors, frames and special exhibits are data-driven from
+`museum/data/rooms.json`. The character scale and accessory fit data are in
+`museum/data/avatars.json`.
+
 ## Run it
 
 Browsers block the JSON, images and models when you open index.html directly. Serve the folder instead:
@@ -16,10 +20,20 @@ If port 8000 is already in use, stop the existing server with Ctrl+C before star
 
 ## Folders
 
-- `art/`: paintings, photos, videos (.mp4 or .webm). `sunset-view.jpg` is the window view for the Terminal.
-- `models/`: .glb files. The Terminal expects `plane.glb`, and `male.glb` / `female.glb` are for the visitor.
+- `art/<room-id>/`: paintings, photos and videos (.jpg, .jpeg, .png, .webp, .gif, .mp4 or .webm). `art/sunset-view.jpg` is the Terminal window view.
+- `models/`: .glb files, including `Tijani.glb` and `aulia.glb` for visitors.
 - `data/rooms.json`: defines every room. Most content changes happen here.
+- `data/avatars.json`: avatar scales, recolourable meshes and accessory fits.
 - `js/` and `css/`: the code. You shouldn't need to edit these to add content.
+
+## Add artwork
+
+Put images or videos in `museum/art/<room-id>/`, then run these commands from the repository root:
+
+    python3 tools/build-art-index.py
+    python3 tools/validate-museum.py
+
+Images fill their room's frames alphabetically. The validator reports pictures that exceed a room's frame capacity, so add frames in `data/rooms.json` rather than silently losing artwork.
 
 ## Room shapes
 
@@ -68,7 +82,7 @@ In `rooms.json`:
 
 ## Characters
 
-The customizer expects meshes named `Hair_*` and `Outfit_*` inside `male.glb` and `female.glb`. Only the piece matching the chosen hair or outfit name is shown.
+The customizer uses the improved Tijani and Aulia models. Their exact scale, recolourable meshes and accessory placements are maintained in `data/avatars.json`.
 
 ## Murals, mist and fog
 

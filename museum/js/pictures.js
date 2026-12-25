@@ -12,13 +12,16 @@ const ROOM_WORDS = {
   north: 'north-gallery', gallery: 'north-gallery', northgallery: 'north-gallery',
   mall: 'mall', shopping: 'mall', cinema: 'mall', bowling: 'mall',
   ice: 'mall', rink: 'mall', piste: 'mall',
+  prambanan: 'prambanan', trambanan: 'prambanan',
 };
 
 export function parsePicture(file) {
-  const base = file.replace(/\.[a-z0-9]+$/i, '').toLowerCase()
+  const parts = file.replace(/\\/g, '/').split('/');
+  const base = parts.at(-1).replace(/\.[a-z0-9]+$/i, '').toLowerCase()
     .replace(/tumpak_sewu/g, 'tumpaksewu')
     .replace(/north_gallery/g, 'northgallery');
-  let room = null;
+  const folder = parts.length > 1 ? parts[0].toLowerCase().replace(/[_-]/g, '') : null;
+  let room = folder ? (ROOM_WORDS[folder] ?? (folder === 'terminal' ? 'terminal' : null)) : null;
   let number = null;
   const title = [];
   for (const word of base.split('_').filter(Boolean)) {
@@ -32,9 +35,7 @@ export function parsePicture(file) {
 /* Frames are filled in the order of their numbers. A gap in the numbers closes up (the pictures shift up),
    a picture without a number takes the next free frame, and a picture that finds no frame is left over. */
 export function assignFrames(pictures, frames) {
-  const numbered = pictures.filter((p) => p.number !== null).sort((a, b) => a.number - b.number);
-  const unnumbered = pictures.filter((p) => p.number === null);
-  const ordered = [...numbered, ...unnumbered];
+  const ordered = [...pictures].sort((a, b) => a.file.localeCompare(b.file, undefined, { numeric: true, sensitivity: 'base' }));
   const placed = frames.map((_, i) => ordered[i] ?? null);
   return { placed, leftover: ordered.slice(frames.length) };
 }

@@ -7,30 +7,33 @@ const loader = gltfLoader;
 const MODEL_FILES = { male: 'Tijani.glb', female: 'aulia.glb' };
 
 /* Which meshes are clothes and which are hair. The names come from the models. */
-const CLOTHES = /shirt|outfit|cloth|torso|jacket|polo|pants|shorts|suit/i;
-const HAIR = /hair/i;
-
-/* The original material of each mesh of the visitor, so a colour can be changed again and again. */
-const baseMaterial = new WeakMap();
+const AVATAR_DATA = fetch('data/avatars.json').then((r) => {
+  if (!r.ok) throw new Error(`data/avatars.json returned ${r.status}`);
+  return r.json();
+});
+const paintMaterials = new WeakMap();
+let avatarDefinitions = null;
 
 /* Gives clothes and hair their colours. A new material is made per mesh, so no other visitor changes too. */
 function paint(root, colours) {
   const found = { clothes: 0, hair: 0 };
+  const character = colours.character ?? (colours.gender === 'female' ? 'Aulia' : 'Tijani');
+  const definition = avatarDefinitions?.characters?.[character];
+  const clothes = new Set((definition?.shirtMeshes ?? []).map((name) => name.toLowerCase()));
+  const hairMeshes = new Set((definition?.hairMeshes ?? []).map((name) => name.toLowerCase()));
   root.traverse((o) => {
     if (!o.isMesh) return;
-    const isClothes = CLOTHES.test(o.name);
-    const isHair = !isClothes && HAIR.test(o.name);
+    const isClothes = clothes.has(o.name.toLowerCase());
+    const isHair = hairMeshes.has(o.name.toLowerCase());
     if (!isClothes && !isHair) return;
-    if (!baseMaterial.has(o)) baseMaterial.set(o, o.material);
-    const base = baseMaterial.get(o);
-    const list = Array.isArray(base) ? base : [base];
+    if (!paintMaterials.has(o)) {
+      const base = Array.isArray(o.material) ? o.material : [o.material];
+      paintMaterials.set(o, base.map((m) => m.clone()));
+    }
+    const painted = paintMaterials.get(o);
     const colour = isClothes ? colours.shirt : colours.hair;
-    const painted = list.map((m) => {
-      const c = m.clone();
-      if (c.color && colour) c.color.set(colour);
-      return c;
-    });
-    o.material = Array.isArray(base) ? painted : painted[0];
+    if (colour) painted.forEach((m) => { if (m.color) m.color.set(colour); });
+    o.material = Array.isArray(o.material) ? painted : painted[0];
     if (isClothes) found.clothes++; else found.hair++;
   });
   return found;
@@ -38,7 +41,7 @@ function paint(root, colours) {
 
 /* The visitor character. Lives in the scene, not in a room, so it stays put when you change rooms. */
 export function createAvatar(scene, statusEl) {
-  const look = { gender: 'male', shirt: '#3b6ea8', hair: '#2b1d14' };
+  const look = { gender: 'male', shirt: null, hair: null };
   const cache = {};
   const loading = {};
   let model = null;
@@ -62,13 +65,17 @@ export function createAvatar(scene, statusEl) {
     loading[gender] = (async () => {
       try {
         const gltf = await loader.loadAsync(`models/${MODEL_FILES[gender]}`);
+        const data = await AVATAR_DATA;
+        avatarDefinitions = data;
+        const character = gender === 'female' ? 'Aulia' : 'Tijani';
         gltf.scene.traverse((o) => {
           if (o.isMesh && !Array.isArray(o.material)) o.material = o.material.clone();
         });
         // Scale each model to a real height of 1.75 m, with its feet on the floor and centred on the spot
         gltf.scene.updateMatrixWorld(true);
         const raw = new THREE.Box3().setFromObject(gltf.scene);
-        gltf.scene.scale.setScalar(1.75 / raw.getSize(new THREE.Vector3()).y);
+        const measuredScale = 1.75 / raw.getSize(new THREE.Vector3()).y;
+        gltf.scene.scale.setScalar(data.characters[character]?.scale ?? measuredScale);
         const holder = new THREE.Group();
         holder.add(gltf.scene);
         holder.updateMatrixWorld(true);
@@ -159,10 +166,19 @@ export function bindPanel(avatar) {
 
   document.getElementById('done').onclick = () => {
     panel.hidden = true;
+    document.body.classList.remove('panel-open');
     editBtn.hidden = false;
   };
   editBtn.onclick = () => {
     panel.hidden = false;
+    document.body.classList.add('panel-open');
     editBtn.hidden = true;
   };
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.hidden) {
+      panel.hidden = true;
+      document.body.classList.remove('panel-open');
+      editBtn.hidden = false;
+    }
+  });
 }
