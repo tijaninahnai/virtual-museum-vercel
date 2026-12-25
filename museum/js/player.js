@@ -81,7 +81,7 @@ export function createPlayer({ canvas, camera, pick, onTap }) {
   });
 
   function place(x, z, yaw = 0, y = 0) {
-    Object.assign(state, { x, z, yaw, y });
+    Object.assign(state, { x, z, yaw, y, cameraHeight: null });
   }
 
   function setEnabled(value) {
@@ -128,12 +128,13 @@ export function createPlayer({ canvas, camera, pick, onTap }) {
       // the pitch (drag up or down) moves the camera up and down around the visitor
       const el = clamp(0.28 + state.pitch * 0.6, -0.3, 1.25);
       const k = state.scale;
-      let d = 3.5 * k;
+      let d = 4.2 * k;
       while (d > 0.8 * k && !walkable(state.x + sin * d * Math.cos(el), state.z + cos * d * Math.cos(el), 0.3, state.y)) d -= 0.2 * k;
-      camera.position.set(state.x + sin * d * Math.cos(el), state.y + 1.4 * k + d * Math.sin(el) + bob, state.z + cos * d * Math.cos(el));
-      camera.lookAt(state.x, state.y + 1.4 * k, state.z);
+      const focusHeight = state.cameraHeight ?? 1.4 * k;
+      camera.position.set(state.x + sin * d * Math.cos(el), state.y + focusHeight + d * Math.sin(el) + bob, state.z + cos * d * Math.cos(el));
+      camera.lookAt(state.x, state.y + focusHeight, state.z);
     } else {
-      camera.position.set(state.x, state.y + 1.6 * state.scale + bob, state.z);
+      camera.position.set(state.x, state.y + (state.cameraHeight ?? 1.6 * state.scale) + bob, state.z);
       camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ');
     }
   }

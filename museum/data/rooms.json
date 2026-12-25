@@ -1584,6 +1584,7 @@
           "z": 0,
           "modelOffsetY": 1.819,
           "y": -5.57,
+          "clipBelowY": 0,
           "noPlinth": true,
           "length": 95.23
         },
@@ -3492,7 +3493,7 @@
           "z": 20,
           "y": 0,
           "noPlinth": true,
-          "length": 2.4,
+          "length": 1.9,
           "ry": 3.14159,
           "drive": true,
           "id": "prambanan-bike",

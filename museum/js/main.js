@@ -12,6 +12,7 @@ import { installAttributes } from './attributes.js';
 /* Renderer and scene. Brightness is tuned in rooms.json under "lighting". */
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.localClippingEnabled = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.3;
 document.body.prepend(renderer.domElement);
@@ -30,7 +31,7 @@ function resize() {
   const h = innerHeight;
   renderer.setSize(w, h);
   camera.aspect = w / h;
-  camera.fov = h > w ? 80 : 65;     // wider view on portrait phones
+  camera.fov = h > w ? 80 : 70;     // a little more room around the visitor and exhibits
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
@@ -206,7 +207,7 @@ async function walkPlayerTo(x, z, duration) {
 }
 
 const boardPrompt = document.createElement('button');
-boardPrompt.textContent = 'Board the train (E)';
+boardPrompt.textContent = 'Enter the train (E)';
 Object.assign(boardPrompt.style, {
   position: 'fixed', left: '50%', bottom: '18%', transform: 'translateX(-50%)', zIndex: '20',
   padding: '12px 22px', borderRadius: '999px', border: '0', background: '#ffc857', color: '#111',
@@ -230,7 +231,7 @@ function checkDoors() {
     return;
   }
   const board = current.res.doors.find((d) => d.board);
-  const canBoard = !!board && free && !driving && current.res.trainArrived && current.res.train?.open > 0.98 && near(board, 2.2);
+  const canBoard = !!board && free && !driving && current.res.trainArrived && current.res.train?.open > 0.2 && near(board, 2.2);
   boardPrompt.style.display = canBoard ? 'block' : 'none';
 
   const door = current.res.doors.find((d) => !d.board && near(d, d.radius));
@@ -256,7 +257,7 @@ function updateContextAction() {
   if (driving || ridingAlong) action = { label: 'Exit', run: exitKart };
   else {
     const board = current.res.doors.find((d) => d.board);
-    if (board && current.res.trainArrived && current.res.train?.open > 0.98 &&
+    if (board && current.res.trainArrived && current.res.train?.open > 0.2 &&
         Math.hypot(s.x - board.trigger.x, s.z - board.trigger.z) < 2.2)
       action = { label: 'Board', run: boardTrain };
     if (!action && climbing)
@@ -293,7 +294,7 @@ function updateContextAction() {
 async function boardTrain() {
   if (busy || !current || driving) return;
   const board = current.res.doors.find((d) => d.board);
-  if (!board || !current.res.trainArrived || current.res.train?.open < 0.98) return;
+  if (!board || !current.res.trainArrived || current.res.train?.open < 0.2) return;
   boardPrompt.style.display = 'none';
   const train = current.data.train;
   const inwardX = (train.x - board.trigger.x);
@@ -356,7 +357,13 @@ function tick() {
     syncWorld(dt);
     if (free) updateClimb(dt, res);
     player.setEnabled(free && !climbing);
-    if (!scopeOn) player.update(dt, { walkable: res.footprint.walkable, avatar: (driving || thirdPerson) && !!avatar.model, groundY: climbing ? (x, z, y) => y : res.groundY });
+    const vehicle = driving ?? ridingAlong;
+    const thirdPersonView = vehicle ? !vehicle.item.rider : thirdPerson;
+    if (!scopeOn) player.update(dt, {
+      walkable: res.footprint.walkable,
+      avatar: thirdPersonView && !!avatar.model,
+      groundY: climbing ? (x, z, y) => y : res.groundY,
+    });
     updateClimbHud(res, free);
     multi.frame(dt, player.state, avatar.look);
     if (scopeOn) positionScope(dt);
@@ -504,7 +511,8 @@ player.setVerticalDrag(dragClimb);
 const viewBtn = document.getElementById('viewToggle');
 viewBtn.addEventListener('click', () => {
   thirdPerson = !thirdPerson;
-  avatar.setShown(thirdPerson);
+  player.state.cameraHeight = null;
+  avatar.setShown(!driving && !ridingAlong && thirdPerson);
   viewBtn.textContent = thirdPerson ? '1st person' : '3rd person';   // the button names the view it switches to
 });
 
@@ -534,7 +542,7 @@ function tryEnterKart(item) {
   if (rec.occupiedBy && rec.occupiedBy !== multi.identity()) { rideAlong(rec); return; }   // someone drives: sit behind if there is a seat
   driving = rec;
   multi.sendObject(kartState(rec, multi.identity()));
-  avatar.setShown(!!item.rider);   // a motorcycle rider is seen on the bike, a kart driver is not
+  avatar.setShown(false);          // the static avatar has no seated pose, so don't show it standing on the vehicle
   kartHud.hidden = false;
 }
 
@@ -544,7 +552,7 @@ function rideAlong(rec) {
   if (rec.passenger && rec.passenger !== multi.identity()) { flashRoomName('Both seats are taken', 1500); return; }
   ridingAlong = rec;
   multi.sendObject({ ...kartState(rec, rec.occupiedBy), passenger: multi.identity() });
-  avatar.setShown(true);
+  avatar.setShown(!rec.item.rider);
   kartHud.hidden = false;
   flashRoomName('Riding along. E to get off', 2000);
 }
@@ -559,6 +567,7 @@ function followRide() {
     z: v.z + Math.cos(v.yaw) * behind,
     y: v.y + 0.55,
     yaw: v.yaw,
+    cameraHeight: 0.8,
   });
 }
 
@@ -593,7 +602,10 @@ function drive(dt) {
   v.pivot.position.set(v.x, v.y, v.z);
   v.pivot.rotation.y = v.yaw + Math.PI;
   const seat = v.item.rider ? 0.55 : 0;   // a rider sits higher on the bike
-  Object.assign(player.state, { x: v.x, z: v.z, yaw: v.yaw, y: v.y + seat });
+  Object.assign(player.state, {
+    x: v.x, z: v.z, yaw: v.yaw, y: v.y + seat,
+    cameraHeight: v.item.rider ? 0.8 : 0.72,
+  });
 }
 
 function exitKart() {
@@ -609,6 +621,7 @@ function exitKart() {
   multi.sendObject(kartState(v, null));
   player.place(ex, ez, v.yaw, current.res.groundY(ex, ez, v.y));
   driving = null;
+  player.state.cameraHeight = null;
   kartHud.hidden = true;
   avatar.setShown(thirdPerson);
 }
@@ -664,6 +677,7 @@ function kartState(v, driver) {
   return {
     kind: 'kart', id: v.item.id, model: v.item.model, title: v.item.title, length: v.item.length,
     x: v.x, y: v.y, z: v.z, yaw: v.yaw, driver, passenger: v.passenger ?? null,
+    rider: !!v.item.rider,
   };
 }
 

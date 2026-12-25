@@ -836,6 +836,20 @@ function addObject(item, ctx) {
     model.scale.set(k, k, k * zS);
     model.position.set(-center.x * k, -box.min.y * k, -center.z * k * zS);
     model.position.y += item.modelOffsetY ?? 0;
+    if (item.clipBelowY !== undefined) {
+      const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -item.clipBelowY);
+      model.traverse((o) => {
+        if (!o.isMesh) return;
+        const materials = Array.isArray(o.material) ? o.material : [o.material];
+        const clipped = materials.map((material) => {
+          const copy = material.clone();
+          copy.clippingPlanes = [plane];
+          copy.userData.cachedTextures = true;
+          return copy;
+        });
+        o.material = Array.isArray(o.material) ? clipped : clipped[0];
+      });
+    }
 
     const pivot = new THREE.Group();
     pivot.position.set(item.x, baseY, item.z);

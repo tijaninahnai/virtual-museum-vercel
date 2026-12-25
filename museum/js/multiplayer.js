@@ -107,6 +107,7 @@ function sendTick() {
       id: myId, room: roomId, name: myName,
       x: st.x, y: st.y, z: st.z, yaw: st.yaw,
       driving: !!s.kart,
+      rider: !!s.kart?.rider,
       look: s.look ? {
         v: 1,
         character: s.look.gender,
@@ -155,10 +156,10 @@ function onPose(p) {
     updateCount();
   }
   o.tx = p.x; o.ty = p.y; o.tz = p.z; o.tyaw = p.yaw;
-  if (!!p.driving !== !!o.driving) {                           // they got in or out of a kart
-    o.driving = !!p.driving;
-    applySeat(o);
-  }
+  const seatChanged = !!p.driving !== !!o.driving || !!p.rider !== !!o.rider;
+  o.driving = !!p.driving;
+  o.rider = !!p.rider;
+  if (seatChanged) applySeat(o);
   const key = JSON.stringify(p.look ?? {});
   if (o.lookKey !== key) {                                     // they changed their clothes or hair
     o.lookKey = key;
@@ -195,7 +196,7 @@ function makeOther(p) {
   obj.add(label);
   const o = {
     obj, body: null, baseY: 1, isPlaceholder: true, retry: performance.now(),
-    look: p.look, lookKey: JSON.stringify(p.look ?? {}), driving: !!p.driving,
+    look: p.look, lookKey: JSON.stringify(p.look ?? {}), driving: !!p.driving, rider: !!p.rider,
     name: p.name, label,
     x: p.x, y: p.y, z: p.z, yaw: p.yaw,
     tx: p.x, ty: p.y, tz: p.z, tyaw: p.yaw,
@@ -229,6 +230,7 @@ function setBody(o, r) {
 /* Sitting in a kart: the body is lowered and made shorter, and the name is raised. */
 function applySeat(o) {
   if (!o.body) return;
+  o.body.visible = !(o.driving && o.rider);
   o.body.position.y = o.driving ? -0.35 : 0;
   o.body.scale.y = o.baseY * (o.driving ? 0.65 : 1);
   if (o.label) o.label.position.y = o.driving ? 1.5 : 2.2;
