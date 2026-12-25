@@ -114,8 +114,13 @@ export function createAvatar(scene, statusEl) {
   /* Follows the player's position and facing. The model faces +z by default, hence + PI. */
   function follow(state) {
     if (!model) return;
-    model.position.set(state.x, state.y ?? 0, state.z);
+    const reduced = document.body.classList.contains('reduced-motion');
+    const movement = reduced ? 0 : (state.moving ?? 0);
+    const step = Math.max(0, Math.sin((state.stride ?? 0) * 2)) * 0.045 * (state.scale ?? 1) * movement;
+    model.position.set(state.x, (state.y ?? 0) + step, state.z);
     model.rotation.y = state.yaw + Math.PI;
+    model.rotation.x = reduced ? 0 : movement * 0.025;
+    model.rotation.z = reduced ? 0 : Math.sin(state.stride ?? 0) * movement * 0.035;
   }
 
   return {

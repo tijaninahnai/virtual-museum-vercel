@@ -66,7 +66,8 @@ export async function buildRoom(data, extra = []) {
     ...(data.props ?? []).filter((p) => p.block && typeof p.block === 'object').map((p) => ({ x: p.x, z: p.z, w: p.block.w, d: p.block.d })),
     ...(data.pools ?? []).map((p) => ({ x: p.x, z: p.z, w: p.w, d: p.d })),
     ...(data.plants ?? []).filter((p) => p.block ?? (p.type === 'cactus' || p.type === 'rock')).map((p) => ({ x: p.x, z: p.z, w: 0.9, d: 0.9 })),
-    ...(data.objects ?? []).filter((o) => !o.drive).map((o) => ({ x: o.x, z: o.z, w: o.base?.w ?? 1.4, d: o.base?.d ?? 1.4 })),
+    ...(data.objects ?? []).filter((o) => !o.drive && !o.noBlocker)
+      .map((o) => ({ x: o.x, z: o.z, w: o.base?.w ?? 1.4, d: o.base?.d ?? 1.4 })),
     ...(data.conveyors ?? []).flatMap((c) => [
       { x: c.x - (c.w / 2 + 0.06), z: c.z, w: 0.12, d: c.d },
       { x: c.x + (c.w / 2 + 0.06), z: c.z, w: 0.12, d: c.d },
@@ -311,7 +312,7 @@ function addRoomLights({ res, rects, h, t, light }) {
       }
     }
 
-    if (res.realLights < 4) {
+    if (res.realLights < 4 && t.roomLight !== 0) {
       const pl = new THREE.PointLight(light, 0, Math.max(r.w, r.d) * 1.4, 2);
       pl.position.set(r.x, h - 1.2, r.z);
       res.group.add(pl);
@@ -723,7 +724,7 @@ function addArt(item, ctx) {
     );
   }
 
-  if (res.realLights < 11) {
+  if (res.realLights < 11 && t.spot !== 0) {
     const spot = new THREE.SpotLight(light, 0, 14, Math.PI / 7, 0.5, 1.5);
     spot.position.set(item.x + Math.sin(ry) * 3, Math.min(5, h - 0.4), item.z + Math.cos(ry) * 3);
     spot.target = g;
@@ -776,7 +777,7 @@ function addObject(item, ctx) {
     }
   }
 
-  if (res.realLights < 11) {
+  if (res.realLights < 11 && t.objectSpot !== 0) {
     const spot = new THREE.SpotLight(light, 0, 10, Math.PI / 9, 0.6, 1.5);
     spot.position.set(item.x, h - 0.6, item.z);
     spot.target.position.set(item.x, baseY + 0.5, item.z);
@@ -807,12 +808,17 @@ function addObject(item, ctx) {
         o.material = Array.isArray(o.material) ? next : next[0];
       });
     }
+    const hiddenParts = [];
     model.traverse((o) => {
-      // a mesh is hidden when it, or a part it belongs to, has a name listed in hideParts
-      let n = o;
-      let hide = false;
-      while (n) { if (item.hideParts?.some((p) => (n.name || '').includes(p))) hide = true; n = n.parent; }
-      if (o.isMesh && hide) o.visible = false;
+      if (item.hideParts?.some((part) => (o.name || '').includes(part))) hiddenParts.push(o);
+    });
+    const hiddenSet = new Set(hiddenParts);
+    for (const part of hiddenParts) {
+      let parent = part.parent;
+      while (parent && parent !== model && !hiddenSet.has(parent)) parent = parent.parent;
+      if (!parent || parent === model) part.removeFromParent();
+    }
+    model.traverse((o) => {
       if (o.isMesh) for (const m of [].concat(o.material)) if (m) m.side = THREE.DoubleSide;   // seen from both sides
     });
     for (const a of item.animate ?? []) {        // a part that turns, like the globe or the ferris wheel
@@ -855,6 +861,20 @@ function addObject(item, ctx) {
     pivot.add(model);
     pivot.userData.art = item;
     res.group.add(pivot);
+    if (item.suspension) {
+      const { topY = h - 0.05, attachY, points = [] } = item.suspension;
+      const attach = baseY + attachY;
+      const length = topY - attach;
+      if (length > 0) {
+        const radius = item.suspension.radius ?? 0.018;
+        const material = new THREE.MeshStandardMaterial({ color: '#b8bec1', metalness: 0.65, roughness: 0.4 });
+        for (const [dx, dz] of points) {
+          const cable = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 8), material);
+          cable.position.set(item.x + dx, (topY + attach) / 2, item.z + dz);
+          res.group.add(cable);
+        }
+      }
+    }
     res.pickables.push(pivot);
     if (item.solidMesh) {            // steep faces block; the walkways and the openings stay open
       blockers.push(...solidCells(pivot, 1, ctx.data.openings ?? []));

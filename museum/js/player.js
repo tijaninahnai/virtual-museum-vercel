@@ -84,6 +84,13 @@ export function createPlayer({ canvas, camera, pick, onTap }) {
     Object.assign(state, { x, z, yaw, y, cameraHeight: null });
   }
 
+  function resetView(pitch = 0) {
+    state.pitch = pitch;
+    state.lookScale = 1;
+    movement.forward = 0;
+    movement.strafe = 0;
+  }
+
   function setEnabled(value) {
     enabled = value;
     if (!value) {
@@ -128,7 +135,7 @@ export function createPlayer({ canvas, camera, pick, onTap }) {
       // the pitch (drag up or down) moves the camera up and down around the visitor
       const el = clamp(0.28 + state.pitch * 0.6, -0.3, 1.25);
       const k = state.scale;
-      let d = 4.2 * k;
+      let d = 5.2 * k;
       while (d > 0.8 * k && !walkable(state.x + sin * d * Math.cos(el), state.z + cos * d * Math.cos(el), 0.3, state.y)) d -= 0.2 * k;
       const focusHeight = state.cameraHeight ?? 1.4 * k;
       camera.position.set(state.x + sin * d * Math.cos(el), state.y + focusHeight + d * Math.sin(el) + bob, state.z + cos * d * Math.cos(el));
@@ -139,5 +146,5 @@ export function createPlayer({ canvas, camera, pick, onTap }) {
     }
   }
 
-  return { state, place, setEnabled, update, input, setVerticalDrag: (fn) => { verticalDrag = fn; } };
+  return { state, place, resetView, setEnabled, update, input, setVerticalDrag: (fn) => { verticalDrag = fn; } };
 }

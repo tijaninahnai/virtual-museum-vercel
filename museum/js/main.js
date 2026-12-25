@@ -35,7 +35,7 @@ function resize() {
   const h = innerHeight;
   renderer.setSize(w, h);
   camera.aspect = w / h;
-  camera.fov = h > w ? 80 : 70;     // a little more room around the visitor and exhibits
+  camera.fov = h > w ? 80 : 75;     // a little more room around the visitor and exhibits
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
@@ -170,6 +170,7 @@ async function enterRoom(id, spawn, boarding = false) {
     } else {
       player.place(sx, sz, spawn.yaw ?? 0, spawn.y ?? 0);
     }
+    player.resetView(spawn.pitch ?? 0);
     armed = false;
     res.bornAt = clock.elapsedTime;
     addCarried(data.pickups ?? []);

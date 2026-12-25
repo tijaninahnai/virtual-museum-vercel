@@ -171,19 +171,20 @@
           "model": "models/plane.glb",
           "title": "Aircraft",
           "x": 0,
-          "z": 15,
+          "y": 3.3,
+          "z": -8,
           "length": 8,
-          "ry": 3.1416,
-          "base": {
-            "w": 8,
-            "d": 8,
-            "h": 0.5,
-            "color": "#2a2f33"
+          "noPlinth": true,
+          "noBlocker": true,
+          "suspension": {
+            "topY": 5.94,
+            "attachY": 2.1,
+            "points": [
+              [-2.2, 0],
+              [2.2, 0]
+            ]
           },
-          "hover": 1.4,
-          "bob": 0.18,
-          "bobSpeed": 1.2,
-          "sway": 0.04
+          "ry": 3.1416
         }
       ],
       "frames": [
@@ -252,10 +253,10 @@
         "floor": "#1e2b1d",
         "light": "#ffd29a",
         "ambient": 0.25,
-        "roomLight": 14,
-        "spot": 14,
-        "objectSpot": 28,
-        "dust": 40,
+        "roomLight": 0,
+        "spot": 0,
+        "objectSpot": 0,
+        "dust": 0,
         "background": "#050706"
       },
       "spawn": {
@@ -1589,7 +1590,7 @@
           "x": 1.21,
           "z": 0,
           "modelOffsetY": 1.819,
-          "y": -5.57,
+          "y": -7.39,
           "clipBelowY": 0,
           "hideParts": [
             "bridge_asphalt_roadway",
