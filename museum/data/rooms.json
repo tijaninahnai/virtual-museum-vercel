@@ -5,19 +5,31 @@
     "fill": 1.0
   },
   "rooms": [
-    {
+   {
   "id": "terminal",
   "name": "East Java Airport",
-  "height": 14,
-  "noShell": true,
-  "shape": [
-    {
-      "x": 0,
-      "z": 0,
-      "w": 36,
-      "d": 44
-    }
+  "height": 14.4,
+  "outline": [
+    [
+      -18,
+      -22
+    ],
+    [
+      18,
+      -22
+    ],
+    [
+      18,
+      22
+    ],
+    [
+      -18,
+      22
+    ]
   ],
+  "wallOpacity": 0,
+  "noFloor": true,
+  "open": true,
   "theme": {
     "wall": "#d8e0e4",
     "ceiling": "#f4f6f7",
@@ -41,39 +53,39 @@
       "z": 10,
       "to": "bromo",
       "label": "Bromo",
-      "hidden": true,
-      "radius": 1,
+      "radius": 1.4,
       "spawn": {
         "x": 0,
         "z": 5,
         "yaw": 0
-      }
+      },
+      "open": true
     },
     {
       "x": -16.5,
       "z": 0,
       "to": "ijen",
       "label": "Kawah Ijen",
-      "hidden": true,
-      "radius": 1,
+      "radius": 1.4,
       "spawn": {
         "x": 5,
         "z": 9.5,
         "yaw": 0
-      }
+      },
+      "open": true
     },
     {
       "x": -16.5,
       "z": -10,
       "to": "tumpak",
       "label": "Tumpak Sewu",
-      "hidden": true,
-      "radius": 1,
+      "radius": 1.4,
       "spawn": {
         "x": 0,
         "z": 5,
         "yaw": 0
-      }
+      },
+      "open": true
     },
     {
       "x": 0,
@@ -112,20 +124,6 @@
       "w": 5.4,
       "d": 19.4,
       "top": 1.1
-    },
-    {
-      "x": -17.9,
-      "z": 0,
-      "w": 1,
-      "d": 44,
-      "top": 5
-    },
-    {
-      "x": 18,
-      "z": 0,
-      "w": 0.4,
-      "d": 44,
-      "top": 5
     },
     {
       "x": -9.4,
@@ -235,11 +233,12 @@
   ],
   "objects": [
     {
-      "model": "models/east-java-airport-terminal.glb",
+      "model": "models/east-java-airport-terminal-v2.glb",
       "title": "East Java Airport Terminal",
-      "x": 0,
+      "x": 44.15,
+      "y": -0.4,
       "z": 0,
-      "keepOrigin": true,
+      "height": 14.375,
       "noPlinth": true,
       "noBlocker": true,
       "noLights": true
