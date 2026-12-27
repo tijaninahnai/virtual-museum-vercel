@@ -68,8 +68,8 @@
           "label": "Kawah Ijen",
           "radius": 1.4,
           "spawn": {
-            "x": 5,
-            "z": 9.5,
+            "x": 0,
+            "z": 8,
             "yaw": 0
           },
           "open": true
@@ -739,246 +739,134 @@
     {
       "id": "ijen",
       "name": "Kawah Ijen",
-      "height": 6.5,
-      "shape": [
-        {
-          "x": 0,
-          "z": 0,
-          "w": 20,
-          "d": 24
-        }
+      "height": 8.1,
+      "outline": [
+        [
+          -3.9,
+          10.71
+        ],
+        [
+          -6.7,
+          9.22
+        ],
+        [
+          -8.98,
+          7.02
+        ],
+        [
+          -10.57,
+          4.27
+        ],
+        [
+          -11.34,
+          1.19
+        ],
+        [
+          -11.23,
+          -1.98
+        ],
+        [
+          -10.25,
+          -5.0
+        ],
+        [
+          -8.47,
+          -7.63
+        ],
+        [
+          -6.04,
+          -9.67
+        ],
+        [
+          -3.14,
+          -10.96
+        ],
+        [
+          0.0,
+          -11.4
+        ],
+        [
+          3.14,
+          -10.96
+        ],
+        [
+          6.04,
+          -9.67
+        ],
+        [
+          8.47,
+          -7.63
+        ],
+        [
+          10.25,
+          -5.0
+        ],
+        [
+          11.23,
+          -1.98
+        ],
+        [
+          11.34,
+          1.19
+        ],
+        [
+          10.57,
+          4.27
+        ],
+        [
+          8.98,
+          7.02
+        ],
+        [
+          6.7,
+          9.22
+        ],
+        [
+          3.9,
+          10.71
+        ],
+        [
+          3,
+          11.3
+        ],
+        [
+          -3,
+          11.3
+        ]
       ],
+      "wallOpacity": 0,
+      "noFloor": true,
+      "open": true,
       "theme": {
         "wall": "#2a2420",
         "ceiling": "#14110f",
         "floor": "#2b2622",
         "light": "#9fe6e0",
-        "ambient": 0.45,
-        "roomLight": 18,
-        "spot": 30,
-        "objectSpot": 40,
-        "dust": 40,
-        "smoke": {
-          "count": 6,
-          "height": 4,
-          "size": 2.2,
-          "color": "#c8c4a8"
-        },
-        "background": "#070c0d",
-        "fog": {
-          "color": "#0a1617",
-          "near": 8,
-          "far": 30
-        }
+        "ambient": 0.8,
+        "roomLight": 30,
+        "spot": 0,
+        "objectSpot": 20,
+        "dust": 30,
+        "background": "#0a1420"
       },
       "spawn": {
-        "x": 5,
-        "z": 9.5,
+        "x": 0,
+        "z": 8,
         "yaw": 0
       },
       "doors": [
         {
-          "x": 5,
-          "z": 12,
+          "x": 0,
+          "z": 11.3,
           "to": "terminal",
           "label": "Terminal",
+          "open": true,
+          "radius": 1.2,
           "spawn": {
             "x": -13,
             "z": 0,
             "yaw": -1.5708
           }
-        }
-      ],
-      "ramps": [
-        {
-          "x": 5,
-          "w": 3,
-          "z0": 8.5,
-          "z1": 4,
-          "from": 0,
-          "to": 3,
-          "color": "#2b2622"
-        }
-      ],
-      "platforms": [
-        {
-          "x": 5.5,
-          "z": -4,
-          "w": 9,
-          "d": 16,
-          "y": 3,
-          "color": "#3a3430",
-          "columns": [
-            [
-              1.5,
-              3.5
-            ],
-            [
-              9.5,
-              3.5
-            ],
-            [
-              1.5,
-              -11.5
-            ],
-            [
-              9.5,
-              -11.5
-            ]
-          ]
-        }
-      ],
-      "props": [
-        {
-          "model": "models/volcanic_wall.glb",
-          "x": -5,
-          "z": -11.2,
-          "ry": 0,
-          "height": 5
-        },
-        {
-          "model": "models/volcanic_wall_1.glb",
-          "x": -6,
-          "z": 11.2,
-          "ry": 0,
-          "height": 5
-        },
-        {
-          "model": "models/volcanic_wall_2.glb",
-          "x": 9.2,
-          "z": 8.5,
-          "ry": -1.5708,
-          "height": 5
-        },
-        {
-          "model": "models/volcanic_wall_3.glb",
-          "x": -9.2,
-          "z": 6.7,
-          "ry": 1.5708,
-          "height": 5
-        },
-        {
-          "model": "models/teal_skull_lake.glb",
-          "x": -5,
-          "z": -3,
-          "length": 10,
-          "ry": 0,
-          "block": "mesh"
-        },
-        {
-          "model": "models/sulfuric_boulders.glb",
-          "node": "SulfuricBoulder_0",
-          "x": 2.4,
-          "y": 3,
-          "z": -10.2,
-          "ry": 0.5,
-          "length": 1.6,
-          "block": "mesh",
-          "stand": {
-            "w": 1.6,
-            "d": 1.6,
-            "h": 0.8,
-            "color": "#5a4632"
-          }
-        },
-        {
-          "model": "models/sulfuric_boulders.glb",
-          "node": "SulfuricStone_2",
-          "x": 2.6,
-          "y": 3,
-          "z": -2.5,
-          "ry": 1.2,
-          "length": 0.7,
-          "block": "mesh",
-          "stand": {
-            "w": 1.0,
-            "d": 1.0,
-            "h": 0.6,
-            "color": "#5a4632"
-          }
-        },
-        {
-          "model": "models/sulfuric_boulders_buckets.glb",
-          "node": "SulfuricBucket_0",
-          "x": 8.2,
-          "y": 3,
-          "z": -2.0,
-          "ry": -0.3,
-          "length": 1.1,
-          "block": "mesh",
-          "stand": {
-            "w": 1.0,
-            "d": 1.0,
-            "h": 0.6,
-            "color": "#5a4632"
-          }
-        },
-        {
-          "model": "models/sulfuric_boulders_buckets.glb",
-          "node": "SulfuricBucket_1",
-          "x": 7.6,
-          "y": 3,
-          "z": 1.8,
-          "ry": 0.8,
-          "length": 1.0,
-          "block": "mesh",
-          "stand": {
-            "w": 1.0,
-            "d": 1.0,
-            "h": 0.6,
-            "color": "#5a4632"
-          }
-        }
-      ],
-      "vents": [
-        {
-          "x": -7,
-          "z": -5,
-          "bubbles": 12,
-          "clouds": 3
-        },
-        {
-          "x": -4,
-          "z": -1,
-          "bubbles": 12,
-          "clouds": 3
-        },
-        {
-          "x": -2,
-          "z": -6,
-          "bubbles": 10,
-          "clouds": 2
-        },
-        {
-          "x": -6,
-          "z": 0.5,
-          "bubbles": 10,
-          "clouds": 2
-        }
-      ],
-      "flames": [
-        {
-          "x": -3,
-          "z": 8,
-          "s": 1.0
-        },
-        {
-          "x": -7.5,
-          "z": -10,
-          "s": 1.0
-        }
-      ],
-      "plants": [],
-      "signs": [
-        {
-          "text": "KAWAH IJEN",
-          "x": 5,
-          "y": 4.6,
-          "z": 7,
-          "ry": 0,
-          "w": 4,
-          "h": 1.0,
-          "hang": true
         }
       ],
       "pickups": [
@@ -987,18 +875,64 @@
           "label": "Light"
         }
       ],
-      "art": [],
+      "rocks": [
+        {
+          "x": 0,
+          "z": 0,
+          "w": 11.2,
+          "d": 4.6,
+          "top": 9
+        },
+        {
+          "x": 0,
+          "z": 0,
+          "w": 4.6,
+          "d": 11.2,
+          "top": 9
+        },
+        {
+          "x": 0,
+          "z": 0,
+          "w": 8.4,
+          "d": 8.4,
+          "top": 9
+        },
+        {
+          "x": -8.2,
+          "z": -6.9,
+          "w": 1,
+          "d": 1,
+          "top": 3
+        },
+        {
+          "x": 8.1,
+          "z": -6.9,
+          "w": 1,
+          "d": 1,
+          "top": 3
+        }
+      ],
       "objects": [
+        {
+          "model": "models/kawah-ijen-room-v2.glb",
+          "title": "Kawah Ijen observatory",
+          "x": 0,
+          "y": -9.1,
+          "z": 0,
+          "height": 133.098,
+          "noPlinth": true,
+          "noBlocker": true
+        },
         {
           "model": "models/helmet.glb",
           "title": "Helmet",
-          "x": 0.5,
-          "z": 8.5,
+          "x": 3.4,
+          "z": 8.6,
           "length": 0.45,
           "ry": 0,
           "base": {
-            "w": 1.0,
-            "d": 1.0,
+            "w": 0.9,
+            "d": 0.9,
             "h": 0.8,
             "color": "#2a2d30"
           },
@@ -1010,13 +944,13 @@
         {
           "model": "models/mask.glb",
           "title": "Gas mask",
-          "x": 2.0,
-          "z": 8.5,
+          "x": 4.9,
+          "z": 7.6,
           "length": 0.4,
           "ry": 0,
           "base": {
-            "w": 1.0,
-            "d": 1.0,
+            "w": 0.9,
+            "d": 0.9,
             "h": 0.8,
             "color": "#2a2d30"
           },
@@ -1024,66 +958,50 @@
             "id": "mask",
             "label": "Gas mask"
           }
-        },
-        {
-          "model": "models/kawah_ijen.glb",
-          "title": "Kawah Ijen model",
-          "x": 6.5,
-          "z": -8,
-          "y": 3,
-          "noPlinth": true,
-          "hover": 0,
-          "height": 1.2,
-          "ry": 0,
-          "solid": {
-            "w": 1.6,
-            "d": 1.6,
-            "h": 1.5
-          }
         }
       ],
       "frames": [
         {
-          "x": 9.6,
-          "y": 4.6,
-          "z": -9.5,
-          "ry": -1.5708,
-          "w": 2.2
+          "x": -9.93,
+          "y": 2.4,
+          "z": 5.06,
+          "ry": 2.042,
+          "w": 2.4
         },
         {
-          "x": 9.6,
-          "y": 4.6,
-          "z": -5.5,
-          "ry": -1.5708,
-          "w": 2.2
+          "x": -11.01,
+          "y": 2.4,
+          "z": -1.74,
+          "ry": 1.4137,
+          "w": 2.4
         },
         {
-          "x": 9.6,
-          "y": 4.6,
-          "z": -1.5,
-          "ry": -1.5708,
-          "w": 2.2
+          "x": -7.88,
+          "y": 2.4,
+          "z": -7.88,
+          "ry": 0.7854,
+          "w": 2.4
         },
         {
-          "x": 9.6,
-          "y": 4.6,
-          "z": 2.5,
-          "ry": -1.5708,
-          "w": 2.2
+          "x": 7.88,
+          "y": 2.4,
+          "z": -7.88,
+          "ry": -0.7854,
+          "w": 2.4
         },
         {
-          "x": 9.6,
-          "y": 4.6,
-          "z": 6.5,
-          "ry": -1.5708,
-          "w": 2.2
+          "x": 11.01,
+          "y": 2.4,
+          "z": -1.74,
+          "ry": -1.4137,
+          "w": 2.4
         },
         {
-          "x": 9.6,
-          "y": 4.6,
-          "z": 10.5,
-          "ry": -1.5708,
-          "w": 2.2
+          "x": 9.93,
+          "y": 2.4,
+          "z": 5.06,
+          "ry": -2.042,
+          "w": 2.4
         }
       ]
     },
