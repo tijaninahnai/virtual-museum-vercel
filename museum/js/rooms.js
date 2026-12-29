@@ -861,6 +861,7 @@ function addObject(item, ctx) {
     pivot.add(model);
     pivot.userData.art = item;
     res.group.add(pivot);
+    if (item.script) import(`./${item.script}.js`).then((m) => m.default({ pivot, res, item }));
     if (item.suspension) {
       const { topY = h - 0.05, attachY, points = [] } = item.suspension;
       const attach = baseY + attachY;
