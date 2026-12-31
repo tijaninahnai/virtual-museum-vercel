@@ -1,0 +1,335 @@
+{
+  "id": "barelang",
+  "name": "Barelang Bridge",
+  "height": 900,
+  "outline": [
+    [
+      -6.8,
+      -72
+    ],
+    [
+      6.8,
+      -72
+    ],
+    [
+      6.8,
+      72
+    ],
+    [
+      -6.8,
+      72
+    ]
+  ],
+  "wallHeight": 2.2,
+  "wallOpacity": 0,
+  "noFloor": true,
+  "open": true,
+  "theme": {
+    "wall": "#8f9aa0",
+    "ceiling": "#dfe9ef",
+    "floor": "#7d7d7d",
+    "light": "#fff3dc",
+    "ambient": 1.1,
+    "roomLight": 0,
+    "spot": 0,
+    "objectSpot": 0,
+    "dust": 0,
+    "background": "#9ccbdc"
+  },
+  "spawn": {
+    "x": 0,
+    "z": 64,
+    "yaw": 0
+  },
+  "doors": [
+    {
+      "x": 0,
+      "z": 72,
+      "to": "tumpak",
+      "label": "Tumpak Sewu",
+      "open": true,
+      "radius": 1.5,
+      "spawn": {
+        "x": 0,
+        "z": -13.5,
+        "yaw": 3.14159
+      }
+    },
+    {
+      "x": 0,
+      "z": -72,
+      "to": "mall",
+      "label": "Mall",
+      "open": true,
+      "radius": 1.5,
+      "spawn": {
+        "x": -27,
+        "z": 0,
+        "yaw": -1.5708
+      }
+    }
+  ],
+  "objects": [
+    {
+      "model": "models/barelang-bridge-v2.glb",
+      "title": "Barelang",
+      "x": 0,
+      "y": -15.76,
+      "z": 0,
+      "height": 114.3258,
+      "noPlinth": true,
+      "noBlocker": true,
+      "noLights": true,
+      "animate": [
+        {
+          "name": "FerrisWheelRotor",
+          "axis": "z",
+          "speed": 0.15
+        },
+        {
+          "name": "CarouselRotor",
+          "axis": "y",
+          "speed": 0.35
+        },
+        {
+          "name": "UniversalGlobeRotor",
+          "axis": "y",
+          "speed": 0.45
+        },
+        {
+          "name": "FerrisCabin0",
+          "axis": "z",
+          "speed": -0.15
+        },
+        {
+          "name": "FerrisCabin1",
+          "axis": "z",
+          "speed": -0.15
+        },
+        {
+          "name": "FerrisCabin2",
+          "axis": "z",
+          "speed": -0.15
+        },
+        {
+          "name": "FerrisCabin3",
+          "axis": "z",
+          "speed": -0.15
+        },
+        {
+          "name": "FerrisCabin4",
+          "axis": "z",
+          "speed": -0.15
+        },
+        {
+          "name": "FerrisCabin5",
+          "axis": "z",
+          "speed": -0.15
+        },
+        {
+          "name": "FerrisCabin6",
+          "axis": "z",
+          "speed": -0.15
+        },
+        {
+          "name": "FerrisCabin7",
+          "axis": "z",
+          "speed": -0.15
+        },
+        {
+          "name": "FerrisCabin8",
+          "axis": "z",
+          "speed": -0.15
+        },
+        {
+          "name": "FerrisCabin9",
+          "axis": "z",
+          "speed": -0.15
+        },
+        {
+          "name": "FerrisCabin10",
+          "axis": "z",
+          "speed": -0.15
+        },
+        {
+          "name": "FerrisCabin11",
+          "axis": "z",
+          "speed": -0.15
+        }
+      ]
+    },
+    {
+      "model": "models/gokart-1-v2.glb",
+      "title": "Go-kart 1",
+      "x": -2.4,
+      "z": 60,
+      "y": 0,
+      "noPlinth": true,
+      "length": 2.2,
+      "ry": 3.14159,
+      "drive": true,
+      "id": "yellow-kart"
+    },
+    {
+      "model": "models/gokart-2-v2.glb",
+      "title": "Go-kart 2",
+      "x": 2.4,
+      "z": 60,
+      "y": 0,
+      "noPlinth": true,
+      "length": 2.2,
+      "ry": 3.14159,
+      "drive": true,
+      "id": "red-kart"
+    },
+    {
+      "model": "models/painting_easels.glb",
+      "title": "Painting easels",
+      "x": -5.6,
+      "z": 24,
+      "y": 0,
+      "noPlinth": true,
+      "length": 1.6,
+      "ry": 1.5708
+    },
+    {
+      "model": "models/painting_easels.glb",
+      "title": "Picture frames",
+      "x": -5.6,
+      "z": 30,
+      "y": 0,
+      "noPlinth": true,
+      "length": 1.6,
+      "ry": 1.5708,
+      "hideParts": [
+        "stretched_canvas"
+      ]
+    },
+    {
+      "model": "models/telescope.glb",
+      "title": "Telescope",
+      "x": 5.6,
+      "z": -10,
+      "y": 0,
+      "noPlinth": true,
+      "height": 1.2,
+      "ry": 1.4872,
+      "scope": {
+        "x": 125,
+        "y": 4,
+        "z": 0
+      }
+    },
+    {
+      "model": "models/telescope.glb",
+      "title": "Telescope",
+      "x": -5.6,
+      "z": -20,
+      "y": 0,
+      "noPlinth": true,
+      "height": 1.2,
+      "ry": -1.7897,
+      "scope": {
+        "x": -118,
+        "y": 7,
+        "z": -45
+      }
+    }
+  ],
+  "drive": {
+    "x": [
+      -4.4,
+      4.4
+    ],
+    "z": [
+      -68,
+      68
+    ]
+  },
+  "frames": [
+    {
+      "x": -6.3,
+      "y": 1.9,
+      "z": 52,
+      "ry": 1.5708,
+      "w": 1.8
+    },
+    {
+      "x": -6.3,
+      "y": 1.9,
+      "z": 40,
+      "ry": 1.5708,
+      "w": 1.8
+    },
+    {
+      "x": -6.3,
+      "y": 1.9,
+      "z": 8,
+      "ry": 1.5708,
+      "w": 1.8
+    },
+    {
+      "x": -6.3,
+      "y": 1.9,
+      "z": -8,
+      "ry": 1.5708,
+      "w": 1.8
+    },
+    {
+      "x": -6.3,
+      "y": 1.9,
+      "z": -34,
+      "ry": 1.5708,
+      "w": 1.8
+    },
+    {
+      "x": -6.3,
+      "y": 1.9,
+      "z": -50,
+      "ry": 1.5708,
+      "w": 1.8
+    },
+    {
+      "x": 6.3,
+      "y": 1.9,
+      "z": 46,
+      "ry": -1.5708,
+      "w": 1.8
+    },
+    {
+      "x": 6.3,
+      "y": 1.9,
+      "z": 28,
+      "ry": -1.5708,
+      "w": 1.8
+    },
+    {
+      "x": 6.3,
+      "y": 1.9,
+      "z": 12,
+      "ry": -1.5708,
+      "w": 1.8
+    },
+    {
+      "x": 6.3,
+      "y": 1.9,
+      "z": -2,
+      "ry": -1.5708,
+      "w": 1.8
+    },
+    {
+      "x": 6.3,
+      "y": 1.9,
+      "z": -28,
+      "ry": -1.5708,
+      "w": 1.8
+    },
+    {
+      "x": 6.3,
+      "y": 1.9,
+      "z": -44,
+      "ry": -1.5708,
+      "w": 1.8
+    }
+  ]
+}
